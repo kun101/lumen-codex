@@ -12,7 +12,7 @@ const thumbnails = import.meta.glob('../thumbnails/*.webp', { eager: true, impor
 
 const avatars = import.meta.glob('../avatars/*.webp', { eager: true, import: 'default' });
 
-function thumbnail(url) {
+export function thumbnail(url) {
   const key = url.replace(/^\/images\/products\/(.+)\.png$/, '../thumbnails/$1.webp');
   return thumbnails[key];
 }
@@ -23,10 +23,6 @@ export function smallImage(url) {
   return thumbnail(url) ?? avatars[avatarKey] ?? url;
 }
 
-export function cardSources(product) {
-  const small = thumbnail(product.image);
-  if (!small) return undefined;
-  const phone = phoneThumbnails[`../phone-thumbnails/${product.slug}.webp`];
-  const sources = `${small} 512w, ${printImage(product.image)} ${product.imageWidth}w`;
-  return phone ? `${phone} 400w, ${sources}` : sources;
+export function phoneThumbnail(url) {
+  return phoneThumbnails[url.replace(/^\/images\/products\/(.+)\.png$/, '../phone-thumbnails/$1.webp')];
 }
