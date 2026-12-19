@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import api from './api.js';
+import { phonePrintMedia } from '../src/lib/phonePrintMedia.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DIST = path.join(__dirname, '..', 'dist');
@@ -17,8 +18,14 @@ function productPreloads(pathname) {
   const product = pathname.match(/^\/product\/([a-z0-9-]+)\/?$/);
   const print = product && manifest[`src/prints/${product[1]}.webp`];
   if (!print) return null;
+  const phone = manifest[`src/phone-prints/${product[1]}.webp`];
+  const full = `</${print.file}>; rel=preload; as=image`;
+  const artwork = phone ? [
+    `</${phone.file}>; rel=preload; as=image; media="${phonePrintMedia}"`,
+    `${full}; media="not all and ${phonePrintMedia}"`,
+  ] : [full];
   return [
-    `</${print.file}>; rel=preload; as=image`,
+    ...artwork,
     `</api/products/${product[1]}>; rel=preload; as=fetch; crossorigin`,
   ].join(', ');
 }
