@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { printImage } from '../lib/printImage.js';
 import { Link, useParams } from 'react-router-dom';
-import _ from 'lodash';
+import groupBy from 'lodash/groupBy.js';
 import { useApp } from '../context/AppContext.jsx';
 import ProductCard from '../components/ProductCard.jsx';
 import Stars from '../components/Stars.jsx';
@@ -90,7 +90,7 @@ export default function Product() {
   }
   if (product === null) return <NotFound />;
 
-  const histogram = _.groupBy(product.reviews, 'rating');
+  const histogram = groupBy(product.reviews, 'rating');
   const soldPct = Math.round((product.edition.sold / product.edition.size) * 100);
 
   return (

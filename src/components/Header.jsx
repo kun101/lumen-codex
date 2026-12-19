@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
-import _ from 'lodash';
+import sumBy from 'lodash/sumBy.js';
 import { useApp } from '../context/AppContext.jsx';
 
 export default function Header() {
@@ -13,7 +13,7 @@ export default function Header() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  const count = _.sumBy(cart, 'quantity');
+  const count = sumBy(cart, 'quantity');
   return (
     <header className={`site-header ${scrolled ? 'is-scrolled' : ''}`}>
       <div className="container d-flex align-items-center justify-content-between">
