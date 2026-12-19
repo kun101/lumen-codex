@@ -1094,3 +1094,25 @@ a {
     height: 72px;
   }
 }
+
+/* Match the vendor launcher until the first chat opens. */
+#chat-start {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 2147483000;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  border: 0;
+  background: #1d1b18;
+  color: #fff;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#chat-start:hover { transform: scale(1.05); }
+#chat-start svg { width: 28px; height: 28px; }

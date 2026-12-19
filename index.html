@@ -10,7 +10,6 @@
     <link rel="stylesheet" href="/css/typography.css" />
     <!-- Third-party services (served from the vendors' CDNs in production) -->
     <script defer src="/vendor/analytics.js"></script>
-    <script defer src="/vendor/chat-widget.js"></script>
   </head>
   <body>
     <div id="root">
@@ -20,6 +19,12 @@
         <p>Loading Lumen Prints…</p>
       </div>
     </div>
+    <button type="button" id="chat-start" hidden aria-label="Open chat" aria-expanded="false" data-testid="chat-launcher">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+      </svg>
+    </button>
+    <script type="module" src="/src/chat.js"></script>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
