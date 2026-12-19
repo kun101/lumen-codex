@@ -12,10 +12,14 @@ const DIST = path.join(__dirname, '..', 'dist');
 const manifestPath = path.join(DIST, 'manifest.json');
 const manifest = fs.existsSync(manifestPath) ? JSON.parse(fs.readFileSync(manifestPath, 'utf8')) : {};
 
-function productArtwork(pathname) {
+function productPreloads(pathname) {
   const product = pathname.match(/^\/product\/([a-z0-9-]+)\/?$/);
   const print = product && manifest[`src/prints/${product[1]}.webp`];
-  return print ? `/${print.file}` : null;
+  if (!print) return null;
+  return [
+    `</${print.file}>; rel=preload; as=image`,
+    `</api/products/${product[1]}>; rel=preload; as=fetch; crossorigin`,
+  ].join(', ');
 }
 
 const app = express();
@@ -51,8 +55,8 @@ app.get('/{*path}', (req, res) => {
   if (req.path === '/') {
     res.set('Link', '</images/hero-portrait.webp>; rel=preload; as=image; media="(max-aspect-ratio: 7/10)"; fetchpriority=high');
   }
-  const artwork = productArtwork(req.path);
-  if (artwork) res.set('Link', `<${artwork}>; rel=preload; as=image`);
+  const preloads = productPreloads(req.path);
+  if (preloads) res.set('Link', preloads);
   const html = fs.readFileSync(path.join(DIST, 'index.html'), 'utf8');
   res.type('html').send(html);
 });
