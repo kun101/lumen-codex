@@ -5,12 +5,13 @@ import { useApp } from '../context/AppContext.jsx';
 import ProductCard from '../components/ProductCard.jsx';
 import Stars from '../components/Stars.jsx';
 import NotFound from './NotFound.jsx';
-import { CATEGORY_LABELS, SIZE_LABELS, formatPrice, longDate, timeAgo } from '../lib/format.js';
+import { CATEGORY_LABELS, SIZE_LABELS, formatPrice, reviewDate } from '../lib/format.js';
 import { reveal, useReveal } from '../lib/useReveal.js';
 
 const PriceHistory = React.lazy(() => import('../components/PriceHistory.jsx'));
 
 const ReviewItem = React.memo(function ReviewItem({ review }) {
+  const date = reviewDate(review.createdAt);
   return (
     <li className="review reveal" data-testid="review-item">
       <div className="review-head">
@@ -22,7 +23,7 @@ const ReviewItem = React.memo(function ReviewItem({ review }) {
         {review.author}
         {review.verified && <span className="verified"><i className="fa-solid fa-circle-check" aria-hidden="true" /> Verified buyer</span>}
         <span>Size {review.size}</span>
-        <time dateTime={review.createdAt} title={longDate(review.createdAt)}>{timeAgo(review.createdAt)}</time>
+        <time dateTime={review.createdAt} title={date.long}>{date.relative}</time>
         <span className="helpful"><i className="fa-regular fa-thumbs-up" aria-hidden="true" /> {review.helpful}</span>
       </p>
     </li>
@@ -31,14 +32,17 @@ const ReviewItem = React.memo(function ReviewItem({ review }) {
 
 function ReviewList({ reviews }) {
   const [count, setCount] = useState(5);
+  // Fill the space at the button first. Render the rest in interruptible batches.
+  const firstBatch = 3;
   const batchSize = 10;
 
-  // Show the next reviews immediately, then yield between batches on slow phones.
   useEffect(() => {
     if (count === 5) return;
     reveal();
     if (count >= reviews.length) return;
-    const frame = requestAnimationFrame(() => setCount(count + batchSize));
+    const frame = requestAnimationFrame(() => {
+      React.startTransition(() => setCount(count + batchSize));
+    });
     return () => cancelAnimationFrame(frame);
   }, [count, reviews]);
 
@@ -50,7 +54,7 @@ function ReviewList({ reviews }) {
         ))}
       </ul>
       {count === 5 && reviews.length > 5 && (
-        <button type="button" className="btn btn-outline-dark" onClick={() => setCount(5 + batchSize)} data-testid="show-all-reviews">
+        <button type="button" className="btn btn-outline-dark" onClick={() => setCount(5 + firstBatch)} data-testid="show-all-reviews">
           Show all {reviews.length} reviews
         </button>
       )}
