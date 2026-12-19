@@ -5,6 +5,7 @@ export default defineConfig({
   plugins: [react()],
   build: {
     outDir: 'dist',
+    manifest: 'manifest.json',
     assetsInlineLimit: 0,
     chunkSizeWarningLimit: 10000,
   },
