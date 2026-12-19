@@ -1,15 +1,20 @@
 import React from 'react';
-import { printImage } from '../lib/printImage.js';
+import { phoneThumbnail, printImage, thumbnail } from '../lib/printImage.js';
 import { phonePrintMedia } from '../lib/phonePrintMedia.js';
 
 const phones = import.meta.glob('../phone-prints/*.webp', { eager: true, import: 'default' });
 
 // Keep the full-size source for larger displays and prints without a derivative.
-export default function PrintImage({ image, ...props }) {
+export default function PrintImage({ image, card = false, ...props }) {
   const phone = phones[image.replace(/^\/images\/products\/(.+)\.png$/, '../phone-prints/$1.webp')];
+  const narrow = card && phoneThumbnail(image);
+  const small = card && thumbnail(image);
   return (
     <picture>
-      {phone && <source media={phonePrintMedia} srcSet={phone} />}
+      {/* Two-column cards have 24px gutters. Keep at least two source pixels per CSS pixel. */}
+      {narrow && <source media="(max-width: 440px) and (max-resolution: 2dppx)" srcSet={narrow} />}
+      {small && <source media="(max-width: 560px) and (max-resolution: 2dppx)" srcSet={small} />}
+      {phone && <source media={card ? '(max-resolution: 2dppx), (max-width: 560px) and (max-resolution: 3dppx)' : phonePrintMedia} srcSet={phone} />}
       <img {...props} src={printImage(image)} />
     </picture>
   );
