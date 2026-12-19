@@ -21,8 +21,7 @@ function productArtwork(pathname) {
 const app = express();
 app.use(compression());
 
-// Customers were seeing stale carts and prices after deploys, so caching is
-// switched off for every response until we have time to look into it properly.
+// HTML, API responses and unversioned public files must stay fresh.
 app.disable('etag');
 app.use((req, res, next) => {
   res.set('Cache-Control', 'no-store, max-age=0');
@@ -31,7 +30,21 @@ app.use((req, res, next) => {
 
 app.use('/api', api);
 
-app.use(express.static(DIST, { etag: false, lastModified: false, cacheControl: false, index: false }));
+// Only Vite outputs get immutable caching. Their URLs change with their contents.
+const versioned = new Set(Object.values(manifest)
+  .flatMap(({ file, css = [], assets = [] }) => [file, ...css, ...assets])
+  .filter((file) => file.startsWith('assets/'))
+  .map((file) => path.join(DIST, file)));
+
+app.use(express.static(DIST, {
+  etag: false,
+  lastModified: false,
+  cacheControl: false,
+  index: false,
+  setHeaders(res, file) {
+    if (versioned.has(file)) res.set('Cache-Control', 'public, max-age=31536000, immutable');
+  },
+}));
 
 // Single-page app: every other route is rendered in the browser.
 app.get('/{*path}', (req, res) => {
