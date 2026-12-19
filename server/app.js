@@ -1,3 +1,4 @@
+import Negotiator from 'negotiator';
 import compression from 'compression';
 import express from 'express';
 import fs from 'node:fs';
@@ -39,6 +40,26 @@ const versioned = new Set(Object.values(manifest)
   .flatMap(({ file, css = [], assets = [] }) => [file, ...css, ...assets])
   .filter((file) => file.startsWith('assets/'))
   .map((file) => path.join(DIST, file)));
+
+// Keep the small compressed bundles in memory. Other encodings and range
+// requests still use the regular static file and compression middleware.
+const brotli = new Map();
+for (const file of versioned) {
+  if (/\.(css|js)$/.test(file) && fs.existsSync(file + '.br')) {
+    brotli.set(file.slice(DIST.length), fs.readFileSync(file + '.br'));
+  }
+}
+
+app.use((req, res, next) => {
+  const bundle = brotli.get(req.path);
+  if (!bundle || !['GET', 'HEAD'].includes(req.method)) return next();
+  res.vary('Accept-Encoding');
+  const encodings = ['br', 'gzip', 'deflate', 'identity'];
+  if (req.headers.range || new Negotiator(req).encoding(encodings, { preferred: encodings }) !== 'br') return next();
+  res.set('Content-Encoding', 'br');
+  res.set('Cache-Control', 'public, max-age=31536000, immutable');
+  res.type(path.extname(req.path)).send(bundle);
+});
 
 app.use(express.static(DIST, {
   etag: false,
