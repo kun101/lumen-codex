@@ -276,6 +276,7 @@ a {
 }
 
 .carousel-image {
+  height: auto;
   width: 100%;
   border-radius: var(--radius);
   box-shadow: 0 24px 60px rgba(29, 27, 24, 0.18);
@@ -412,6 +413,7 @@ a {
 }
 
 .product-card-media img {
+  height: auto;
   width: 100%;
   display: block;
 }

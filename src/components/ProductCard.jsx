@@ -12,7 +12,7 @@ export default function ProductCard({ product }) {
     <article className="product-card reveal" data-testid="product-card" data-slug={product.slug}>
       <Link to={`/product/${product.slug}`} className="product-card-link">
         <div className="product-card-media">
-          <img src={printImage(product.image)} alt={product.title} data-testid="product-image" />
+          <img loading="lazy" width={product.imageWidth} height={product.imageHeight} src={printImage(product.image)} alt={product.title} data-testid="product-image" />
           {isNew && <span className="badge-new">New</span>}
         </div>
         <div className="product-card-body">
