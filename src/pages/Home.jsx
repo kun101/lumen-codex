@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { printImage, smallImage } from '../lib/printImage.js';
 import { Link } from 'react-router-dom';
-import orderBy from 'lodash/orderBy.js';
+import { sortProducts } from '../lib/search.js';
 import { useApp, useCarousel } from '../context/AppContext.jsx';
 import ProductCard from '../components/ProductCard.jsx';
 import { CATEGORY_LABELS, formatPrice } from '../lib/format.js';
@@ -97,7 +97,7 @@ export default function Home() {
   }, []);
 
   const featured = products.filter((p) => p.featured);
-  const newest = orderBy(products, ['createdAt', 'id'], ['desc', 'asc']).slice(0, 8);
+  const newest = sortProducts(products, 'newest').slice(0, 8);
   const categories = Object.keys(CATEGORY_LABELS).map((key) => ({
     key,
     label: CATEGORY_LABELS[key],

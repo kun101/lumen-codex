@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { printImage } from '../lib/printImage.js';
 import { Link, useParams } from 'react-router-dom';
-import groupBy from 'lodash/groupBy.js';
 import { useApp } from '../context/AppContext.jsx';
 import ProductCard from '../components/ProductCard.jsx';
 import Stars from '../components/Stars.jsx';
@@ -90,7 +89,8 @@ export default function Product() {
   }
   if (product === null) return <NotFound />;
 
-  const histogram = groupBy(product.reviews, 'rating');
+  const histogram = [0, 0, 0, 0, 0, 0];
+  for (const review of product.reviews) histogram[review.rating]++;
   const soldPct = Math.round((product.edition.sold / product.edition.size) * 100);
 
   return (
@@ -201,7 +201,7 @@ export default function Product() {
               <Stars rating={product.rating} />
               <p className="text-muted">{product.reviewCount} reviews</p>
               {[5, 4, 3, 2, 1].map((star) => {
-                const count = (histogram[star] || []).length;
+                const count = histogram[star];
                 return (
                   <div className="histogram-row" key={star}>
                     <span>{star}★</span>
