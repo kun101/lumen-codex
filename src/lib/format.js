@@ -1,8 +1,9 @@
 import moment from 'moment';
-import _ from 'lodash';
+
+const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
 
 export function formatPrice(value) {
-  return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(value);
+  return usd.format(value);
 }
 
 export function timeAgo(date) {
@@ -24,8 +25,3 @@ export const CATEGORY_LABELS = {
   geometric: 'Geometric',
   landscape: 'Landscape',
 };
-
-// The six most recently added prints get a "New" badge.
-export function isNewArrival(product, products) {
-  return _.orderBy(products, ['createdAt', 'id'], ['desc', 'asc']).slice(0, 6).some((p) => p.id === product.id);
-}
