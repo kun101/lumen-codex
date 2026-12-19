@@ -9,7 +9,7 @@ import ProductCard from '../components/ProductCard.jsx';
 import Stars from '../components/Stars.jsx';
 import NotFound from './NotFound.jsx';
 import { CATEGORY_LABELS, SIZE_LABELS, formatPrice, longDate, timeAgo } from '../lib/format.js';
-import { useReveal } from '../lib/useReveal.js';
+import { reveal, useReveal } from '../lib/useReveal.js';
 
 function PriceHistory({ history }) {
   const canvas = useRef(null);
@@ -47,7 +47,7 @@ function PriceHistory({ history }) {
   );
 }
 
-function ReviewItem({ review }) {
+const ReviewItem = React.memo(function ReviewItem({ review }) {
   return (
     <li className="review reveal" data-testid="review-item">
       <div className="review-head">
@@ -64,6 +64,35 @@ function ReviewItem({ review }) {
       </p>
     </li>
   );
+});
+
+function ReviewList({ reviews }) {
+  const [count, setCount] = useState(5);
+  const batchSize = 10;
+
+  // Show the next reviews immediately, then yield between batches on slow phones.
+  useEffect(() => {
+    if (count === 5) return;
+    reveal();
+    if (count >= reviews.length) return;
+    const frame = requestAnimationFrame(() => setCount(count + batchSize));
+    return () => cancelAnimationFrame(frame);
+  }, [count, reviews]);
+
+  return (
+    <>
+      <ul className="review-list" data-testid="review-list">
+        {reviews.slice(0, count).map((r) => (
+          <ReviewItem key={r.id} review={r} />
+        ))}
+      </ul>
+      {count === 5 && reviews.length > 5 && (
+        <button type="button" className="btn btn-outline-dark" onClick={() => setCount(5 + batchSize)} data-testid="show-all-reviews">
+          Show all {reviews.length} reviews
+        </button>
+      )}
+    </>
+  );
 }
 
 export default function Product() {
@@ -72,14 +101,12 @@ export default function Product() {
   const [product, setProduct] = useState(undefined);
   const [size, setSize] = useState('A4');
   const [quantity, setQuantity] = useState(1);
-  const [showAll, setShowAll] = useState(false);
   useReveal();
 
   useEffect(() => {
     setProduct(undefined);
     setSize('A4');
     setQuantity(1);
-    setShowAll(false);
     fetch(`/api/products/${slug}`)
       .then((r) => (r.ok ? r.json() : null))
       .then(setProduct);
@@ -100,7 +127,6 @@ export default function Product() {
   if (product === null) return <NotFound />;
 
   const histogram = _.groupBy(product.reviews, 'rating');
-  const reviews = showAll ? product.reviews : product.reviews.slice(0, 5);
   const soldPct = Math.round((product.edition.sold / product.edition.size) * 100);
 
   return (
@@ -221,16 +247,7 @@ export default function Product() {
             </div>
           </div>
           <div className="col-lg-8">
-            <ul className="review-list" data-testid="review-list">
-              {reviews.map((r) => (
-                <ReviewItem key={r.id} review={r} />
-              ))}
-            </ul>
-            {!showAll && product.reviews.length > 5 && (
-              <button type="button" className="btn btn-outline-dark" onClick={() => setShowAll(true)} data-testid="show-all-reviews">
-                Show all {product.reviewCount} reviews
-              </button>
-            )}
+            <ReviewList key={product.id} reviews={product.reviews} />
           </div>
         </div>
       </section>
