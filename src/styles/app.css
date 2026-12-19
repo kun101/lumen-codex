@@ -757,6 +757,12 @@ a {
   background: url('/images/room.webp') center / cover no-repeat;
 }
 
+@media (max-width: 480px) and (max-resolution: 2dppx) {
+  .room-preview {
+    background-image: url('/images/room-mobile.webp');
+  }
+}
+
 .room-frame {
   position: absolute;
   left: 50%;
