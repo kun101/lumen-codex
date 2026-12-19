@@ -1,7 +1,4 @@
-import flatMap from 'lodash/flatMap.js';
 import orderBy from 'lodash/orderBy.js';
-import sortBy from 'lodash/sortBy.js';
-import uniq from 'lodash/uniq.js';
 
 export const PRICE_RANGES = {
   any: { label: 'Any price', test: () => true },
@@ -58,22 +55,38 @@ function levenshtein(a, b) {
   return dp[a.length][b.length];
 }
 
+// Build only on a failed search. Replacing the catalogue starts a fresh index.
+const vocabulary = new WeakMap();
+
+function suggestionWords(products) {
+  if (!vocabulary.has(products)) {
+    const words = new Set();
+    for (const p of products) {
+      const text = `${p.title} ${p.artist} ${p.tags.join(' ')} ${p.description}`;
+      for (const word of text.toLowerCase().split(/[^a-z]+/)) {
+        if (word.length >= 3) words.add(word);
+      }
+    }
+    vocabulary.set(products, [...words].sort());
+  }
+  return vocabulary.get(products);
+}
+
 // "Did you mean …?" — the closest word from titles, artists, tags and descriptions.
 // Ties are broken alphabetically. Returns null when nothing is reasonably close.
 export function suggestTerm(query, products) {
   const q = query.trim().toLowerCase();
   if (q.length < 3) return null;
-  const words = uniq(
-    flatMap(products, (p) => `${p.title} ${p.artist} ${p.tags.join(' ')} ${p.description}`.toLowerCase().split(/[^a-z]+/)),
-  ).filter((w) => w.length >= 3);
   let best = null;
-  let bestDistance = Infinity;
-  for (const word of sortBy(words)) {
+  let bestDistance = Math.max(1, Math.floor(q.length / 3)) + 1;
+  for (const word of suggestionWords(products)) {
+    // Length difference bounds edit distance. The earlier word wins ties.
+    if (Math.abs(q.length - word.length) >= bestDistance) continue;
     const d = levenshtein(q, word);
     if (d < bestDistance) {
       best = word;
       bestDistance = d;
     }
   }
-  return bestDistance <= Math.max(1, Math.floor(q.length / 3)) ? best : null;
+  return best;
 }
