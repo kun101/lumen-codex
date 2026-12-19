@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import _ from 'lodash';
 
 const AppContext = createContext(null);
@@ -72,8 +72,13 @@ export function AppProvider({ children }) {
 
   const clearCart = () => setCart([]);
 
+  const newArrivalIds = useMemo(() => {
+    const newest = _.orderBy(products, ['createdAt', 'id'], ['desc', 'asc']);
+    return new Set(newest.slice(0, 6).map((product) => product.id));
+  }, [products]);
+
   const value = {
-    config, products, testimonials, loading,
+    config, products, newArrivalIds, testimonials, loading,
     cart, addToCart, updateQuantity, removeLine, clearCart,
     slide, setSlide, toast, showToast,
   };

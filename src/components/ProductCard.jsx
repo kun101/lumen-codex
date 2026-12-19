@@ -2,12 +2,12 @@ import React from 'react';
 import { cardSources, printImage } from '../lib/printImage.js';
 import { Link } from 'react-router-dom';
 import { useApp } from '../context/AppContext.jsx';
-import { formatPrice, isNewArrival } from '../lib/format.js';
+import { formatPrice } from '../lib/format.js';
 import Stars from './Stars.jsx';
 
-export default function ProductCard({ product }) {
-  const { products } = useApp();
-  const isNew = isNewArrival(product, products);
+function ProductCard({ product }) {
+  const { newArrivalIds } = useApp();
+  const isNew = newArrivalIds.has(product.id);
   return (
     <article className="product-card reveal" data-testid="product-card" data-slug={product.slug}>
       <Link to={`/product/${product.slug}`} className="product-card-link">
@@ -37,3 +37,5 @@ export default function ProductCard({ product }) {
     </article>
   );
 }
+
+export default React.memo(ProductCard);
