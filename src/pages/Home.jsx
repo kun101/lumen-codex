@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { printImage, smallImage } from '../lib/printImage.js';
+import PrintImage from '../components/PrintImage.jsx';
+import { smallImage } from '../lib/printImage.js';
 import { Link } from 'react-router-dom';
 import { sortProducts } from '../lib/search.js';
 import { useApp, useCarousel } from '../context/AppContext.jsx';
@@ -50,12 +51,12 @@ function FeaturedCarousel({ products }) {
         <div key={p.id} className={`carousel-slide ${i === index ? 'active' : ''}`} aria-hidden={i !== index} data-testid="carousel-slide">
           <div className="row align-items-center g-5">
             <div className="col-md-6">
-              <img
+              <PrintImage
                 ref={i === next ? nextImage : null}
                 loading={inView && i === next ? 'eager' : 'lazy'}
                 width={p.imageWidth}
                 height={p.imageHeight}
-                src={printImage(p.image)}
+                image={p.image}
                 alt={p.title}
                 className="carousel-image"
               />
@@ -128,7 +129,7 @@ export default function Home() {
             {categories.map((c) => (
               <div className="col-md-4" key={c.key}>
                 <Link to={`/shop?cat=${c.key}`} className="category-tile reveal" data-testid={`category-tile-${c.key}`}>
-                  <img loading="lazy" src={printImage(c.cover.image)} alt="" />
+                  <PrintImage loading="lazy" image={c.cover.image} alt="" />
                   <span className="category-label">
                     {c.label} <small>{c.count} prints</small>
                   </span>
