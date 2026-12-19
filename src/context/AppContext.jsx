@@ -20,7 +20,6 @@ export function AppProvider({ children }) {
   const [testimonials, setTestimonials] = useState([]);
   const [loading, setLoading] = useState(true);
   const [cart, setCart] = useState(readCart);
-  const [scrollY, setScrollY] = useState(0);
   const [slide, setSlide] = useState(0);
   const [toast, setToast] = useState(null);
 
@@ -36,13 +35,6 @@ export function AppProvider({ children }) {
       setLoading(false);
     }
     load();
-  }, []);
-
-  // Header style depends on scroll position.
-  useEffect(() => {
-    const onScroll = () => setScrollY(window.scrollY);
-    window.addEventListener('scroll', onScroll);
-    return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
   // Featured carousel autoplay.
@@ -85,7 +77,7 @@ export function AppProvider({ children }) {
   const value = {
     config, products, testimonials, loading,
     cart, addToCart, updateQuantity, removeLine, clearCart,
-    scrollY, slide, setSlide, toast, showToast,
+    slide, setSlide, toast, showToast,
   };
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
 }
