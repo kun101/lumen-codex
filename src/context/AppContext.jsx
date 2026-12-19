@@ -26,12 +26,10 @@ export function AppProvider({ children }) {
   // Load everything the store needs up front so pages never show partial data.
   useEffect(() => {
     async function load() {
-      const cfg = await fetch('/api/config').then((r) => r.json());
-      setConfig(cfg);
-      const catalogue = await fetch('/api/products').then((r) => r.json());
-      setProducts(catalogue.products);
-      const t = await fetch('/api/testimonials').then((r) => r.json());
-      setTestimonials(t.testimonials);
+      const data = await fetch('/api/storefront').then((r) => r.json());
+      setConfig(data.config);
+      setProducts(data.products);
+      setTestimonials(data.testimonials);
       setLoading(false);
     }
     load();

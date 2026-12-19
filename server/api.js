@@ -79,8 +79,8 @@ function related(product, all) {
     .map(({ p }) => _.pick(p, ['id', 'slug', 'title', 'artist', 'category', 'prices', 'image', 'imageWidth', 'imageHeight', 'rating', 'reviewCount', 'createdAt', 'featured']));
 }
 
-router.get('/config', (req, res) => {
-  res.json({
+function storeConfig() {
+  return {
     currency: 'USD',
     freeShippingThreshold: 100,
     shippingFlatRate: 8,
@@ -91,8 +91,10 @@ router.get('/config', (req, res) => {
       cta: 'Shop the collection',
     },
     promo: { text: 'Free shipping on orders over $100. New customers save 10% with code', code: 'LUMEN10' },
-  });
-});
+  };
+}
+
+router.get('/config', (req, res) => res.json(storeConfig()));
 
 router.get('/products', (req, res) => {
   let list = loadCatalogue();
@@ -115,9 +117,16 @@ router.get('/products/:slug', (req, res) => {
   res.json({ ...product, related: related(product, products) });
 });
 
-router.get('/testimonials', (req, res) => {
-  const testimonials = readJSON('testimonials.json').map(({ id, name, location, quote, avatar }) => ({ id, name, location, quote, avatar }));
-  res.json({ testimonials });
+function loadTestimonials() {
+  return readJSON('testimonials.json').map(({ id, name, location, quote, avatar }) => ({ id, name, location, quote, avatar }));
+}
+
+router.get('/testimonials', (req, res) => res.json({ testimonials: loadTestimonials() }));
+
+// Product details fetch reviews and price history separately.
+router.get('/storefront', (req, res) => {
+  const products = SORTS.featured(loadCatalogue()).map(({ reviews, priceHistory, ...summary }) => summary);
+  res.json({ config: storeConfig(), products, testimonials: loadTestimonials() });
 });
 
 // ---------------------------------------------------------------------------
