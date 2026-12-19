@@ -1,8 +1,6 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { printImage } from '../lib/printImage.js';
 import { Link, useParams } from 'react-router-dom';
-import Chart from 'chart.js/auto';
-import moment from 'moment';
 import _ from 'lodash';
 import { useApp } from '../context/AppContext.jsx';
 import ProductCard from '../components/ProductCard.jsx';
@@ -11,41 +9,7 @@ import NotFound from './NotFound.jsx';
 import { CATEGORY_LABELS, SIZE_LABELS, formatPrice, longDate, timeAgo } from '../lib/format.js';
 import { reveal, useReveal } from '../lib/useReveal.js';
 
-function PriceHistory({ history }) {
-  const canvas = useRef(null);
-  useEffect(() => {
-    const chart = new Chart(canvas.current, {
-      type: 'line',
-      data: {
-        labels: history.map((h) => moment(h.date).format('MMM D')),
-        datasets: [{
-          data: history.map((h) => h.price),
-          borderColor: '#c2502b',
-          backgroundColor: 'rgba(194, 80, 43, 0.08)',
-          fill: true,
-          tension: 0.3,
-          pointRadius: 0,
-          borderWidth: 2,
-        }],
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: { legend: { display: false } },
-        scales: {
-          x: { grid: { display: false }, ticks: { maxTicksLimit: 6, color: '#6f6a63' } },
-          y: { ticks: { callback: (v) => `$${v}`, color: '#6f6a63' }, grid: { color: '#ece6dc' } },
-        },
-      },
-    });
-    return () => chart.destroy();
-  }, [history]);
-  return (
-    <div className="price-chart" data-testid="price-chart">
-      <canvas ref={canvas} aria-label="A4 price over the last six months" role="img" />
-    </div>
-  );
-}
+const PriceHistory = React.lazy(() => import('../components/PriceHistory.jsx'));
 
 const ReviewItem = React.memo(function ReviewItem({ review }) {
   return (
@@ -213,7 +177,9 @@ export default function Product() {
         </div>
         <div className="col-lg-5">
           <h2>Price history</h2>
-          <PriceHistory history={product.priceHistory} />
+          <React.Suspense fallback={<div className="price-chart" aria-hidden="true" />}>
+            <PriceHistory history={product.priceHistory} />
+          </React.Suspense>
         </div>
       </section>
 
