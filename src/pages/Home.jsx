@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect } from 'react';
 import { printImage } from '../lib/printImage.js';
 import { Link } from 'react-router-dom';
 import _ from 'lodash';
@@ -8,14 +8,9 @@ import { CATEGORY_LABELS, formatPrice } from '../lib/format.js';
 import { useReveal } from '../lib/useReveal.js';
 
 function Hero({ hero }) {
-  const ref = useRef(null);
-  // Set the artwork after mount so the headline paints first.
-  useEffect(() => {
-    const image = hero.image === '/images/hero.png' ? '/images/hero-display.webp' : hero.image;
-    ref.current.style.backgroundImage = `url(${image})`;
-  }, [hero.image]);
+  const background = hero.image === '/images/hero.png' ? undefined : { backgroundImage: `url(${hero.image})` };
   return (
-    <section className="hero" ref={ref} data-testid="hero">
+    <section className="hero" style={background} data-testid="hero">
       <div className="container">
         <div className="hero-copy">
           <h1>{hero.title}</h1>
