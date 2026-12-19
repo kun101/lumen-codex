@@ -3,6 +3,7 @@
   src: url('/fonts/Fraunces.woff2') format('woff2');
   font-weight: 100 900;
   font-style: normal;
+  unicode-range: U+0180-02FF, U+0370-1FFF, U+2070-20AB, U+20AD-2121, U+2123-2211, U+2213-2604, U+2606-10FFFF;
 }
 
 @font-face {
@@ -10,4 +11,22 @@
   src: url('/fonts/WorkSans.woff2') format('woff2');
   font-weight: 100 900;
   font-style: normal;
+  unicode-range: U+0180-02FF, U+0370-1FFF, U+2070-20AB, U+20AD-2121, U+2123-2211, U+2213-2604, U+2606-10FFFF;
+}
+
+/* Common Latin text uses subsets. Keep full faces above for other scripts. */
+@font-face {
+  font-family: 'Fraunces';
+  src: url('/fonts/Fraunces-latin.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  unicode-range: U+0000-017F, U+0300-036F, U+2000-206F, U+20AC, U+2122, U+2212, U+2605;
+}
+
+@font-face {
+  font-family: 'Work Sans';
+  src: url('/fonts/WorkSans-latin.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  unicode-range: U+0000-017F, U+0300-036F, U+2000-206F, U+20AC, U+2122, U+2212, U+2605;
 }
