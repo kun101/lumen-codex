@@ -1,14 +1,7 @@
-import moment from 'moment';
-
 const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
 
 export function formatPrice(value) {
   return usd.format(value);
-}
-
-export function reviewDate(date) {
-  const created = moment(date);
-  return { long: created.format('LL'), relative: created.fromNow() };
 }
 
 export const SIZE_LABELS = {
