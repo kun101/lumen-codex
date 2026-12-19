@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { printImage } from '../lib/printImage.js';
+import { printImage, smallImage } from '../lib/printImage.js';
 import { Link } from 'react-router-dom';
 import orderBy from 'lodash/orderBy.js';
 import { useApp, useCarousel } from '../context/AppContext.jsx';
@@ -168,7 +168,7 @@ export default function Home() {
                 <figure className="testimonial reveal">
                   <blockquote>“{t.quote}”</blockquote>
                   <figcaption>
-                    <img loading="lazy" src={t.avatar} alt="" className="testimonial-avatar" />
+                    <img loading="lazy" src={smallImage(t.avatar)} alt="" className="testimonial-avatar" />
                     <span>
                       <strong>{t.name}</strong>
                       <small>{t.location}</small>
