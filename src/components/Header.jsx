@@ -18,7 +18,7 @@ export default function Header() {
     <header className={`site-header ${scrolled ? 'is-scrolled' : ''}`}>
       <div className="container d-flex align-items-center justify-content-between">
         <Link to="/" className="brand" aria-label="Lumen Prints home">
-          <img src="/images/logo.png" alt="" className="brand-logo" />
+          <img src="/images/brand.png" alt="" className="brand-logo" />
           <span>Lumen Prints</span>
         </Link>
         <nav className="site-nav" aria-label="Main">

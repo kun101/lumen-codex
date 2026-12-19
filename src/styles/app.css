@@ -744,7 +744,7 @@ a {
   aspect-ratio: 20 / 13;
   border-radius: var(--radius);
   overflow: hidden;
-  background: url('/images/room.png') center / cover no-repeat;
+  background: url('/images/room.webp') center / cover no-repeat;
 }
 
 .room-frame {
