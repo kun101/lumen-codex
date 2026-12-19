@@ -91,7 +91,7 @@ app.use(express.static(DIST, {
 app.get('/{*path}', (req, res) => {
   if (req.path === '/') {
     res.set('Link', [
-      '</images/hero-tall.webp>; rel=preload; as=image; media="(max-width: 767px) and (max-aspect-ratio: 51/100)"; fetchpriority=high',
+      '</images/hero-tall-mobile.webp>; rel=preload; as=image; media="(max-width: 767px) and (max-aspect-ratio: 51/100)"; fetchpriority=high',
       '</images/hero-portrait.webp>; rel=preload; as=image; media="(51/100 < aspect-ratio <= 7/10), (width > 767px) and (max-aspect-ratio: 7/10)"; fetchpriority=high',
     ].join(', '));
   }
