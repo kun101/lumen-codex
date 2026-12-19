@@ -6,3 +6,11 @@ export function printImage(url) {
   const key = url.replace(/^\/images\/products\/(.+)\.png$/, '../prints/$1.webp');
   return prints[key] ?? url;
 }
+
+const thumbnails = import.meta.glob('../thumbnails/*.webp', { eager: true, import: 'default' });
+
+export function cardSources(product) {
+  const key = product.image.replace(/^\/images\/products\/(.+)\.png$/, '../thumbnails/$1.webp');
+  const thumbnail = thumbnails[key];
+  return thumbnail ? `${thumbnail} 512w, ${printImage(product.image)} ${product.imageWidth}w` : undefined;
+}
