@@ -93,7 +93,8 @@ a {
 }
 
 .page-spinner {
-  min-height: 60vh;
+  min-height: 100vh;
+  padding-bottom: 40vh; /* Keep the spinner centered in the top 60vh while reserving space below. */
   display: flex;
   align-items: center;
   justify-content: center;
@@ -622,6 +623,7 @@ a {
 }
 
 .product-main-image {
+  height: auto;
   width: 100%;
   display: block;
   box-shadow: 0 30px 60px rgba(29, 27, 24, 0.2);

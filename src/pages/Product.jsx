@@ -104,7 +104,7 @@ export default function Product() {
       <div className="row g-5">
         <div className="col-lg-7">
           <div className="product-media">
-            <img src={printImage(product.image)} alt={product.title} className="product-main-image" data-testid="product-image" />
+            <img width={product.imageWidth} height={product.imageHeight} src={printImage(product.image)} alt={product.title} className="product-main-image" data-testid="product-image" />
           </div>
         </div>
         <div className="col-lg-5">
