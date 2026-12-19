@@ -6,12 +6,9 @@ export function formatPrice(value) {
   return usd.format(value);
 }
 
-export function timeAgo(date) {
-  return moment(date).fromNow();
-}
-
-export function longDate(date) {
-  return moment(date).format('LL');
+export function reviewDate(date) {
+  const created = moment(date);
+  return { long: created.format('LL'), relative: created.fromNow() };
 }
 
 export const SIZE_LABELS = {
