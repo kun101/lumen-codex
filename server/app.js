@@ -48,6 +48,9 @@ app.use(express.static(DIST, {
 
 // Single-page app: every other route is rendered in the browser.
 app.get('/{*path}', (req, res) => {
+  if (req.path === '/') {
+    res.set('Link', '</images/hero-portrait.webp>; rel=preload; as=image; media="(max-aspect-ratio: 7/10)"; fetchpriority=high');
+  }
   const artwork = productArtwork(req.path);
   if (artwork) res.set('Link', `<${artwork}>; rel=preload; as=image`);
   const html = fs.readFileSync(path.join(DIST, 'index.html'), 'utf8');
