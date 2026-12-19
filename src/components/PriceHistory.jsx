@@ -1,6 +1,10 @@
 import React, { useEffect, useRef } from 'react';
-import Chart from 'chart.js/auto';
+import {
+  Chart, LineController, LineElement, PointElement, CategoryScale, LinearScale, Filler, Tooltip,
+} from 'chart.js';
 import moment from 'moment';
+
+Chart.register(LineController, LineElement, PointElement, CategoryScale, LinearScale, Filler, Tooltip);
 
 export default function PriceHistory({ history }) {
   const canvas = useRef(null);
@@ -22,7 +26,6 @@ export default function PriceHistory({ history }) {
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        plugins: { legend: { display: false } },
         scales: {
           x: { grid: { display: false }, ticks: { maxTicksLimit: 6, color: '#6f6a63' } },
           y: { ticks: { callback: (v) => `$${v}`, color: '#6f6a63' }, grid: { color: '#ece6dc' } },
