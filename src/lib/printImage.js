@@ -9,8 +9,20 @@ export function printImage(url) {
 
 const thumbnails = import.meta.glob('../thumbnails/*.webp', { eager: true, import: 'default' });
 
+const avatars = import.meta.glob('../avatars/*.webp', { eager: true, import: 'default' });
+
+function thumbnail(url) {
+  const key = url.replace(/^\/images\/products\/(.+)\.png$/, '../thumbnails/$1.webp');
+  return thumbnails[key];
+}
+
+export function smallImage(url) {
+  if (!url) return url;
+  const avatarKey = url.replace(/^\/images\/avatars\/(.+)\.png$/, '../avatars/$1.webp');
+  return thumbnail(url) ?? avatars[avatarKey] ?? url;
+}
+
 export function cardSources(product) {
-  const key = product.image.replace(/^\/images\/products\/(.+)\.png$/, '../thumbnails/$1.webp');
-  const thumbnail = thumbnails[key];
-  return thumbnail ? `${thumbnail} 512w, ${printImage(product.image)} ${product.imageWidth}w` : undefined;
+  const small = thumbnail(product.image);
+  return small ? `${small} 512w, ${printImage(product.image)} ${product.imageWidth}w` : undefined;
 }

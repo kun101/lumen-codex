@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { smallImage } from '../lib/printImage.js';
 import { Link } from 'react-router-dom';
 import sumBy from 'lodash/sumBy.js';
 import { useApp } from '../context/AppContext.jsx';
@@ -74,7 +75,7 @@ export default function Cart() {
           <ul className="cart-lines">
             {cart.map((line) => (
               <li className="cart-line" key={`${line.productId}-${line.size}`} data-testid="cart-line">
-                <img src={line.image} alt="" className="cart-thumb" />
+                <img src={smallImage(line.image)} alt="" className="cart-thumb" />
                 <div className="cart-line-info">
                   <Link to={`/product/${line.slug}`} className="cart-line-title">{line.title}</Link>
                   <p className="text-muted">{line.size} · {SIZE_LABELS[line.size]} · {formatPrice(line.price)}</p>
