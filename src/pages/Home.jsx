@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import { printImage } from '../lib/printImage.js';
 import { Link } from 'react-router-dom';
 import _ from 'lodash';
 import { useApp } from '../context/AppContext.jsx';
@@ -37,7 +38,7 @@ function FeaturedCarousel({ products }) {
         <div key={p.id} className={`carousel-slide ${i === index ? 'active' : ''}`} aria-hidden={i !== index} data-testid="carousel-slide">
           <div className="row align-items-center g-5">
             <div className="col-md-6">
-              <img src={p.image} alt={p.title} className="carousel-image" />
+              <img src={printImage(p.image)} alt={p.title} className="carousel-image" />
             </div>
             <div className="col-md-6">
               <p className="carousel-category">{CATEGORY_LABELS[p.category]}</p>
@@ -107,7 +108,7 @@ export default function Home() {
             {categories.map((c) => (
               <div className="col-md-4" key={c.key}>
                 <Link to={`/shop?cat=${c.key}`} className="category-tile reveal" data-testid={`category-tile-${c.key}`}>
-                  <img src={c.cover.image} alt="" />
+                  <img src={printImage(c.cover.image)} alt="" />
                   <span className="category-label">
                     {c.label} <small>{c.count} prints</small>
                   </span>
