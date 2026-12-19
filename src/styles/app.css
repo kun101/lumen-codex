@@ -180,6 +180,7 @@ a {
 
 /* ---------- hero ---------- */
 .hero {
+  background-image: url("/images/hero-display.webp");
   position: relative;
   min-height: 78vh;
   display: flex;
@@ -187,6 +188,13 @@ a {
   background-color: var(--paper-alt);
   background-size: cover;
   background-position: center right;
+}
+
+/* With a minimum height of 70vh, only the rightmost square can be visible. */
+@media (max-aspect-ratio: 7/10) {
+  .hero {
+    background-image: url("/images/hero-portrait.webp");
+  }
 }
 
 .hero::before {
