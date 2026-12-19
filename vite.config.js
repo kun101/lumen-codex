@@ -5,9 +5,6 @@ export default defineConfig({
   plugins: [react()],
   build: {
     outDir: 'dist',
-    // Readable output makes production issues easier to debug.
-    minify: false,
-    cssMinify: false,
     assetsInlineLimit: 0,
     chunkSizeWarningLimit: 10000,
   },
