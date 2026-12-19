@@ -2,7 +2,7 @@ import React, { useEffect } from 'react';
 import { printImage } from '../lib/printImage.js';
 import { Link } from 'react-router-dom';
 import _ from 'lodash';
-import { useApp } from '../context/AppContext.jsx';
+import { useApp, useCarousel } from '../context/AppContext.jsx';
 import ProductCard from '../components/ProductCard.jsx';
 import { CATEGORY_LABELS, formatPrice } from '../lib/format.js';
 import { useReveal } from '../lib/useReveal.js';
@@ -25,7 +25,7 @@ function Hero({ hero }) {
 }
 
 function FeaturedCarousel({ products }) {
-  const { slide, setSlide } = useApp();
+  const { slide, setSlide } = useCarousel();
   const index = ((slide % products.length) + products.length) % products.length;
   return (
     <div className="featured-carousel" data-testid="featured-carousel">

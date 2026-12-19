@@ -14,13 +14,28 @@ function readCart() {
   }
 }
 
+// Keep autoplay running across route changes without invalidating the cart and catalogue.
+const CarouselContext = createContext(null);
+export const useCarousel = () => useContext(CarouselContext);
+
+function CarouselProvider({ children }) {
+  const [slide, setSlide] = useState(0);
+
+  // Featured carousel autoplay.
+  useEffect(() => {
+    const id = setInterval(() => setSlide((s) => s + 1), 5000);
+    return () => clearInterval(id);
+  }, []);
+
+  return <CarouselContext.Provider value={{ slide, setSlide }}>{children}</CarouselContext.Provider>;
+}
+
 export function AppProvider({ children }) {
   const [config, setConfig] = useState(null);
   const [products, setProducts] = useState([]);
   const [testimonials, setTestimonials] = useState([]);
   const [loading, setLoading] = useState(true);
   const [cart, setCart] = useState(readCart);
-  const [slide, setSlide] = useState(0);
   const [toast, setToast] = useState(null);
 
   // Load everything the store needs up front so pages never show partial data.
@@ -33,12 +48,6 @@ export function AppProvider({ children }) {
       setLoading(false);
     }
     load();
-  }, []);
-
-  // Featured carousel autoplay.
-  useEffect(() => {
-    const id = setInterval(() => setSlide((s) => s + 1), 5000);
-    return () => clearInterval(id);
   }, []);
 
   useEffect(() => {
@@ -75,7 +84,11 @@ export function AppProvider({ children }) {
   const value = {
     config, products, testimonials, loading,
     cart, addToCart, updateQuantity, removeLine, clearCart,
-    slide, setSlide, toast, showToast,
+    toast, showToast,
   };
-  return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
+  return (
+    <AppContext.Provider value={value}>
+      <CarouselProvider>{children}</CarouselProvider>
+    </AppContext.Provider>
+  );
 }
