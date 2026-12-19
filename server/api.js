@@ -5,7 +5,8 @@ import { fileURLToPath } from 'node:url';
 import _ from 'lodash';
 
 const DATA = path.join(path.dirname(fileURLToPath(import.meta.url)), 'data');
-const readJSON = (name) => JSON.parse(fs.readFileSync(path.join(DATA, name), 'utf8'));
+const readData = (name) => fs.readFileSync(path.join(DATA, name));
+const readJSON = (name) => JSON.parse(readData(name).toString());
 
 const router = Router();
 router.use(express.json({ limit: '1mb' }));
@@ -14,15 +15,25 @@ router.use(express.json({ limit: '1mb' }));
 // Catalogue
 // ---------------------------------------------------------------------------
 
-// The support team edits reviews directly on disk, so always read the latest file.
+// Support edits reviews on disk. Compare actual contents on every request
+// so even a same-size edit within one timestamp tick invalidates the snapshot.
+let snapshot;
 function loadCatalogue() {
-  const reviewsByProduct = Map.groupBy(readJSON('reviews.json'), (review) => review.productId);
-  return readJSON('products.json').map((product) => {
+  const reviewsFile = readData('reviews.json');
+  const productsFile = readData('products.json');
+  if (snapshot && reviewsFile.equals(snapshot.reviewsFile) && productsFile.equals(snapshot.productsFile)) {
+    return snapshot.catalogue;
+  }
+
+  const reviewsByProduct = Map.groupBy(JSON.parse(reviewsFile.toString()), (review) => review.productId);
+  const catalogue = JSON.parse(productsFile.toString()).map((product) => {
     const reviews = reviewsByProduct.get(product.id) || [];
     reviews.sort((a, b) => b.createdAt.localeCompare(a.createdAt) || a.id.localeCompare(b.id));
     const rating = reviews.length ? Math.round(_.meanBy(reviews, 'rating') * 10) / 10 : 0;
     return { ...product, rating, reviewCount: reviews.length, reviews };
   });
+  snapshot = { reviewsFile, productsFile, catalogue };
+  return catalogue;
 }
 
 function matches(product, q) {
@@ -45,9 +56,14 @@ function tokenize(text) {
   return text.toLowerCase().split(/[^a-z']+/).filter((w) => w && !STOP_WORDS.has(w));
 }
 
+// A new snapshot creates new review arrays, releasing the old vectors.
+const vectors = new WeakMap();
+
 function wordVector(reviews) {
+  if (vectors.has(reviews)) return vectors.get(reviews);
   const v = {};
   for (const r of reviews) for (const w of tokenize(`${r.title} ${r.body}`)) v[w] = (v[w] || 0) + 1;
+  vectors.set(reviews, v);
   return v;
 }
 
