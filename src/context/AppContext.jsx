@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
-import _ from 'lodash';
+import cloneDeep from 'lodash/cloneDeep.js';
+import orderBy from 'lodash/orderBy.js';
 
 const AppContext = createContext(null);
 export const useApp = () => useContext(AppContext);
@@ -61,7 +62,7 @@ export function AppProvider({ children }) {
 
   const addToCart = (product, size, quantity) => {
     setCart((current) => {
-      const next = _.cloneDeep(current);
+      const next = cloneDeep(current);
       const line = next.find((l) => l.productId === product.id && l.size === size);
       if (line) line.quantity = Math.min(10, line.quantity + quantity);
       else next.push({ productId: product.id, slug: product.slug, title: product.title, image: product.image, size, price: product.prices[size], quantity });
@@ -82,7 +83,7 @@ export function AppProvider({ children }) {
   const clearCart = () => setCart([]);
 
   const newArrivalIds = useMemo(() => {
-    const newest = _.orderBy(products, ['createdAt', 'id'], ['desc', 'asc']);
+    const newest = orderBy(products, ['createdAt', 'id'], ['desc', 'asc']);
     return new Set(newest.slice(0, 6).map((product) => product.id));
   }, [products]);
 

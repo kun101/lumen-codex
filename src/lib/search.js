@@ -1,4 +1,7 @@
-import _ from 'lodash';
+import flatMap from 'lodash/flatMap.js';
+import orderBy from 'lodash/orderBy.js';
+import sortBy from 'lodash/sortBy.js';
+import uniq from 'lodash/uniq.js';
 
 export const PRICE_RANGES = {
   any: { label: 'Any price', test: () => true },
@@ -29,15 +32,15 @@ export function matchesQuery(product, query) {
 export function sortProducts(list, sort) {
   switch (sort) {
     case 'newest':
-      return _.orderBy(list, ['createdAt', 'id'], ['desc', 'asc']);
+      return orderBy(list, ['createdAt', 'id'], ['desc', 'asc']);
     case 'price-asc':
-      return _.orderBy(list, [(p) => p.prices.A4, 'id'], ['asc', 'asc']);
+      return orderBy(list, [(p) => p.prices.A4, 'id'], ['asc', 'asc']);
     case 'price-desc':
-      return _.orderBy(list, [(p) => p.prices.A4, 'id'], ['desc', 'asc']);
+      return orderBy(list, [(p) => p.prices.A4, 'id'], ['desc', 'asc']);
     case 'rating':
-      return _.orderBy(list, ['rating', 'reviewCount', 'id'], ['desc', 'desc', 'asc']);
+      return orderBy(list, ['rating', 'reviewCount', 'id'], ['desc', 'desc', 'asc']);
     default:
-      return _.orderBy(list, [(p) => (p.featured ? 0 : 1), 'id'], ['asc', 'asc']);
+      return orderBy(list, [(p) => (p.featured ? 0 : 1), 'id'], ['asc', 'asc']);
   }
 }
 
@@ -60,12 +63,12 @@ function levenshtein(a, b) {
 export function suggestTerm(query, products) {
   const q = query.trim().toLowerCase();
   if (q.length < 3) return null;
-  const words = _.uniq(
-    _.flatMap(products, (p) => `${p.title} ${p.artist} ${p.tags.join(' ')} ${p.description}`.toLowerCase().split(/[^a-z]+/)),
+  const words = uniq(
+    flatMap(products, (p) => `${p.title} ${p.artist} ${p.tags.join(' ')} ${p.description}`.toLowerCase().split(/[^a-z]+/)),
   ).filter((w) => w.length >= 3);
   let best = null;
   let bestDistance = Infinity;
-  for (const word of _.sortBy(words)) {
+  for (const word of sortBy(words)) {
     const d = levenshtein(q, word);
     if (d < bestDistance) {
       best = word;
