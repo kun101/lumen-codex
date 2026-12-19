@@ -11,7 +11,7 @@ function Hero({ hero }) {
   const ref = useRef(null);
   // Set the artwork after mount so the headline paints first.
   useEffect(() => {
-    const image = hero.image === '/images/hero.png' ? '/images/hero.webp' : hero.image;
+    const image = hero.image === '/images/hero.png' ? '/images/hero-display.webp' : hero.image;
     ref.current.style.backgroundImage = `url(${image})`;
   }, [hero.image]);
   return (
