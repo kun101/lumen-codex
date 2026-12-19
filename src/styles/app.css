@@ -82,16 +82,6 @@ a {
 }
 
 /* ---------- loader ---------- */
-.page-loader {
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 1rem;
-  color: var(--muted);
-}
-
 .page-spinner {
   min-height: 100vh;
   padding-bottom: 40vh; /* Keep the spinner centered in the top 60vh while reserving space below. */

@@ -27,9 +27,30 @@ function pruneFrameworkCss() {
   };
 }
 
+// A body stylesheet lets the loader above it paint while the browser still
+// blocks subsequent content and deferred scripts on the application CSS.
+function earlyLoader() {
+  return {
+    name: 'early-loader',
+    apply: 'build',
+    transformIndexHtml: {
+      order: 'post',
+      handler(html) {
+        const fonts = fs.readFileSync('public/css/typography.css', 'utf8');
+        const appStyle = html.match(/<link rel="stylesheet" crossorigin href="\/assets\/[^"]+\.css">/);
+        if (!appStyle || !html.includes('<!-- app styles -->')) return html;
+        return html
+          .replace('<link rel="stylesheet" href="/css/typography.css" />', `<style>${fonts}</style>`)
+          .replace(appStyle[0], '')
+          .replace('<!-- app styles -->', appStyle[0]);
+      },
+    },
+  };
+}
+
 export default defineConfig(({ command }) => ({
   css: command === 'build' ? { postcss: { plugins: [pruneFrameworkCss()] } } : undefined,
-  plugins: [react()],
+  plugins: [react(), earlyLoader()],
   build: {
     outDir: 'dist',
     manifest: 'manifest.json',
