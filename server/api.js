@@ -15,16 +15,14 @@ router.use(express.json({ limit: '1mb' }));
 // ---------------------------------------------------------------------------
 
 // The support team edits reviews directly on disk, so always read the latest file.
-function getReviews(productId) {
-  return readJSON('reviews.json')
-    .filter((r) => r.productId === productId)
-    .sort((a, b) => b.createdAt.localeCompare(a.createdAt) || a.id.localeCompare(b.id));
-}
-
-function withRatings(product) {
-  const reviews = getReviews(product.id);
-  const rating = reviews.length ? Math.round(_.meanBy(reviews, 'rating') * 10) / 10 : 0;
-  return { ...product, rating, reviewCount: reviews.length, reviews };
+function loadCatalogue() {
+  const reviewsByProduct = Map.groupBy(readJSON('reviews.json'), (review) => review.productId);
+  return readJSON('products.json').map((product) => {
+    const reviews = reviewsByProduct.get(product.id) || [];
+    reviews.sort((a, b) => b.createdAt.localeCompare(a.createdAt) || a.id.localeCompare(b.id));
+    const rating = reviews.length ? Math.round(_.meanBy(reviews, 'rating') * 10) / 10 : 0;
+    return { ...product, rating, reviewCount: reviews.length, reviews };
+  });
 }
 
 function matches(product, q) {
@@ -69,10 +67,11 @@ function jaccard(a, b) {
 // "Customers also liked": tag overlap plus similarity of what reviewers wrote.
 // Scores are rounded to 6 decimals; ties are broken by product id.
 function related(product, all) {
+  const vector = wordVector(product.reviews);
   return all
     .filter((p) => p.id !== product.id)
     .map((p) => {
-      const score = 0.6 * jaccard(product.tags, p.tags) + 0.4 * cosine(wordVector(getReviews(product.id)), wordVector(getReviews(p.id)));
+      const score = 0.6 * jaccard(product.tags, p.tags) + 0.4 * cosine(vector, wordVector(p.reviews));
       return { p, score: Math.round(score * 1e6) / 1e6 };
     })
     .sort((a, b) => b.score - a.score || a.p.id.localeCompare(b.p.id))
@@ -96,7 +95,7 @@ router.get('/config', (req, res) => {
 });
 
 router.get('/products', (req, res) => {
-  let list = readJSON('products.json').map(withRatings);
+  let list = loadCatalogue();
   const { q, category, sort = 'featured', minPrice, maxPrice } = req.query;
   if (q) list = list.filter((p) => matches(p, String(q)));
   if (category) {
@@ -110,7 +109,7 @@ router.get('/products', (req, res) => {
 });
 
 router.get('/products/:slug', (req, res) => {
-  const products = readJSON('products.json').map(withRatings);
+  const products = loadCatalogue();
   const product = products.find((p) => p.slug === req.params.slug);
   if (!product) return res.status(404).json({ error: 'Product not found' });
   res.json({ ...product, related: related(product, products) });
