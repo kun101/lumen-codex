@@ -14,6 +14,14 @@ const DIST = path.join(__dirname, '..', 'dist');
 const manifestPath = path.join(DIST, 'manifest.json');
 const manifest = fs.existsSync(manifestPath) ? JSON.parse(fs.readFileSync(manifestPath, 'utf8')) : {};
 
+// Direct product visits can start the review chunk and its shared date
+// dependency before React mounts. The entry module is already in the HTML.
+const reviews = manifest['src/components/ReviewList.jsx'];
+const reviewPreloads = reviews
+  ? [reviews, ...(reviews.imports ?? []).filter((key) => key !== 'index.html').map((key) => manifest[key])]
+    .map(({ file }) => `</${file}>; rel=preload; as=script; crossorigin`)
+  : [];
+
 function productPreloads(pathname) {
   const product = pathname.match(/^\/product\/([a-z0-9-]+)\/?$/);
   const print = product && manifest[`src/prints/${product[1]}.webp`];
@@ -26,6 +34,7 @@ function productPreloads(pathname) {
   ] : [full];
   return [
     ...artwork,
+    ...reviewPreloads,
     `</api/products/${product[1]}>; rel=preload; as=fetch; crossorigin`,
   ].join(', ');
 }

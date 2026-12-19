@@ -5,78 +5,32 @@ import { useApp } from '../context/AppContext.jsx';
 import ProductCard from '../components/ProductCard.jsx';
 import Stars from '../components/Stars.jsx';
 import NotFound from './NotFound.jsx';
-import { CATEGORY_LABELS, SIZE_LABELS, formatPrice, reviewDate } from '../lib/format.js';
-import { reveal, useReveal } from '../lib/useReveal.js';
+import { CATEGORY_LABELS, SIZE_LABELS, formatPrice } from '../lib/format.js';
+import { useReveal } from '../lib/useReveal.js';
 
 const PriceHistory = React.lazy(() => import('../components/PriceHistory.jsx'));
-
-const ReviewItem = React.memo(function ReviewItem({ review }) {
-  const date = reviewDate(review.createdAt);
-  return (
-    <li className="review reveal" data-testid="review-item">
-      <div className="review-head">
-        <Stars rating={review.rating} />
-        <strong className="review-title">{review.title}</strong>
-      </div>
-      <p className="review-body">{review.body}</p>
-      <p className="review-meta">
-        {review.author}
-        {review.verified && <span className="verified"><i className="fa-solid fa-circle-check" aria-hidden="true" /> Verified buyer</span>}
-        <span>Size {review.size}</span>
-        <time dateTime={review.createdAt} title={date.long}>{date.relative}</time>
-        <span className="helpful"><i className="fa-regular fa-thumbs-up" aria-hidden="true" /> {review.helpful}</span>
-      </p>
-    </li>
-  );
-});
-
-function ReviewList({ reviews }) {
-  const [count, setCount] = useState(5);
-  // Fill the space at the button first. Render the rest in interruptible batches.
-  const firstBatch = 3;
-  const batchSize = 10;
-
-  useEffect(() => {
-    if (count === 5) return;
-    reveal();
-    if (count >= reviews.length) return;
-    const frame = requestAnimationFrame(() => {
-      React.startTransition(() => setCount(count + batchSize));
-    });
-    return () => cancelAnimationFrame(frame);
-  }, [count, reviews]);
-
-  return (
-    <>
-      <ul className="review-list" data-testid="review-list">
-        {reviews.slice(0, count).map((r) => (
-          <ReviewItem key={r.id} review={r} />
-        ))}
-      </ul>
-      {count === 5 && reviews.length > 5 && (
-        <button type="button" className="btn btn-outline-dark" onClick={() => setCount(5 + firstBatch)} data-testid="show-all-reviews">
-          Show all {reviews.length} reviews
-        </button>
-      )}
-    </>
-  );
-}
 
 export default function Product() {
   const { slug } = useParams();
   const { addToCart } = useApp();
-  const [product, setProduct] = useState(undefined);
+  const [{ product, ReviewList }, setDetails] = useState({});
   const [size, setSize] = useState('A4');
   const [quantity, setQuantity] = useState(1);
   useReveal();
 
   useEffect(() => {
-    setProduct(undefined);
+    setDetails({});
     setSize('A4');
     setQuantity(1);
-    fetch(`/api/products/${slug}`)
-      .then((r) => (r.ok ? r.json() : null))
-      .then(setProduct);
+    // Fetch the review renderer and its date library alongside the product.
+    let current = true;
+    Promise.all([
+      fetch(`/api/products/${slug}`).then((r) => (r.ok ? r.json() : null)),
+      import('../components/ReviewList.jsx'),
+    ]).then(([product, { default: ReviewList }]) => {
+      if (current) setDetails({ product, ReviewList });
+    });
+    return () => { current = false; };
   }, [slug]);
 
   useEffect(() => {
