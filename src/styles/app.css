@@ -197,6 +197,14 @@ a {
   }
 }
 
+/* At 70vh tall, these phones show at most 51/70 of the image height
+   in width. Keep the rightmost 960 of 1300 pixels under the mobile tint. */
+@media (max-width: 767px) and (max-aspect-ratio: 51/100) {
+  .hero {
+    background-image: url("/images/hero-tall.webp");
+  }
+}
+
 .hero::before {
   content: '';
   position: absolute;
