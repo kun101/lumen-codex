@@ -1,5 +1,3 @@
-import orderBy from 'lodash/orderBy.js';
-
 export const PRICE_RANGES = {
   any: { label: 'Any price', test: () => true },
   'under-40': { label: 'Under $40', test: (p) => p.prices.A4 < 40 },
@@ -26,18 +24,25 @@ export function matchesQuery(product, query) {
   );
 }
 
+// Use code-unit order for ISO dates and IDs, matching the API across locales.
+function compare(a, b) {
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
 export function sortProducts(list, sort) {
+  const products = list.slice();
+  const byId = (a, b) => compare(a.id, b.id);
   switch (sort) {
     case 'newest':
-      return orderBy(list, ['createdAt', 'id'], ['desc', 'asc']);
+      return products.sort((a, b) => compare(b.createdAt, a.createdAt) || byId(a, b));
     case 'price-asc':
-      return orderBy(list, [(p) => p.prices.A4, 'id'], ['asc', 'asc']);
+      return products.sort((a, b) => a.prices.A4 - b.prices.A4 || byId(a, b));
     case 'price-desc':
-      return orderBy(list, [(p) => p.prices.A4, 'id'], ['desc', 'asc']);
+      return products.sort((a, b) => b.prices.A4 - a.prices.A4 || byId(a, b));
     case 'rating':
-      return orderBy(list, ['rating', 'reviewCount', 'id'], ['desc', 'desc', 'asc']);
+      return products.sort((a, b) => b.rating - a.rating || b.reviewCount - a.reviewCount || byId(a, b));
     default:
-      return orderBy(list, [(p) => (p.featured ? 0 : 1), 'id'], ['asc', 'asc']);
+      return products.sort((a, b) => Number(!!b.featured) - Number(!!a.featured) || byId(a, b));
   }
 }
 
