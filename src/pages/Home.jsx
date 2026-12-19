@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { printImage, smallImage } from '../lib/printImage.js';
 import { Link } from 'react-router-dom';
 import orderBy from 'lodash/orderBy.js';
@@ -26,14 +26,39 @@ function Hero({ hero }) {
 
 function FeaturedCarousel({ products }) {
   const { slide, setSlide } = useCarousel();
+  const carousel = useRef(null);
+  const nextImage = useRef(null);
+  const [inView, setInView] = useState(false);
+  useEffect(() => {
+    const threshold = 0.25;
+    const observer = new IntersectionObserver(([entry]) => {
+      setInView(entry.intersectionRatio >= threshold);
+    }, { threshold });
+    observer.observe(carousel.current);
+    return () => observer.disconnect();
+  }, []);
   const index = ((slide % products.length) + products.length) % products.length;
+  // Fetch one slide ahead once a quarter of the carousel is visible.
+  const next = (index + 1) % products.length;
+  useEffect(() => {
+    // Decoding is best effort. A fast navigation can replace the pending image.
+    if (inView) nextImage.current?.decode().catch(() => {});
+  }, [inView, next]);
   return (
-    <div className="featured-carousel" data-testid="featured-carousel">
+    <div ref={carousel} className="featured-carousel" data-testid="featured-carousel">
       {products.map((p, i) => (
         <div key={p.id} className={`carousel-slide ${i === index ? 'active' : ''}`} aria-hidden={i !== index} data-testid="carousel-slide">
           <div className="row align-items-center g-5">
             <div className="col-md-6">
-              <img loading="lazy" width={p.imageWidth} height={p.imageHeight} src={printImage(p.image)} alt={p.title} className="carousel-image" />
+              <img
+                ref={i === next ? nextImage : null}
+                loading={inView && i === next ? 'eager' : 'lazy'}
+                width={p.imageWidth}
+                height={p.imageHeight}
+                src={printImage(p.image)}
+                alt={p.title}
+                className="carousel-image"
+              />
             </div>
             <div className="col-md-6">
               <p className="carousel-category">{CATEGORY_LABELS[p.category]}</p>
