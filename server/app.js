@@ -1,3 +1,4 @@
+import compression from 'compression';
 import express from 'express';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -8,6 +9,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DIST = path.join(__dirname, '..', 'dist');
 
 const app = express();
+app.use(compression());
 
 // Customers were seeing stale carts and prices after deploys, so caching is
 // switched off for every response until we have time to look into it properly.
