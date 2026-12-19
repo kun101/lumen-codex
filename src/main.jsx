@@ -1,5 +1,6 @@
 import 'bootstrap/dist/css/bootstrap.css';
 import '@fortawesome/fontawesome-free/css/all.css';
+import './styles/icons.css';
 import './styles/app.css';
 
 import React from 'react';
