@@ -1,12 +1,12 @@
 import React from 'react';
 import PrintImage from './PrintImage.jsx';
 import { Link } from 'react-router-dom';
-import { useApp } from '../context/AppContext.jsx';
+import { useCatalogue } from '../context/AppContext.jsx';
 import { formatPrice } from '../lib/format.js';
 import Stars from './Stars.jsx';
 
 function ProductCard({ product }) {
-  const { newArrivalIds } = useApp();
+  const { newArrivalIds } = useCatalogue();
   const isNew = newArrivalIds.has(product.id);
   return (
     <article className="product-card reveal" data-testid="product-card" data-slug={product.slug}>

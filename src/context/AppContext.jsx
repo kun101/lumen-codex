@@ -4,6 +4,10 @@ import { sortProducts } from '../lib/search.js';
 const AppContext = createContext(null);
 export const useApp = () => useContext(AppContext);
 
+// Cart and toast updates should only invalidate their consumers.
+const CatalogueContext = createContext(null);
+export const useCatalogue = () => useContext(CatalogueContext);
+
 const CART_KEY = 'lumen-cart';
 
 function readCart() {
@@ -86,14 +90,20 @@ export function AppProvider({ children }) {
     return new Set(newest.slice(0, 6).map((product) => product.id));
   }, [products]);
 
-  const value = {
+  const catalogue = useMemo(() => ({
     config, products, newArrivalIds, testimonials, loading,
+  }), [config, products, newArrivalIds, testimonials, loading]);
+
+  const value = {
+    config,
     cart, addToCart, updateQuantity, removeLine, clearCart,
     toast, showToast,
   };
   return (
     <AppContext.Provider value={value}>
-      <CarouselProvider>{children}</CarouselProvider>
+      <CatalogueContext.Provider value={catalogue}>
+        <CarouselProvider>{children}</CarouselProvider>
+      </CatalogueContext.Provider>
     </AppContext.Provider>
   );
 }

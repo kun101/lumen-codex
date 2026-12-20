@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import { useApp } from '../context/AppContext.jsx';
+import { useCatalogue } from '../context/AppContext.jsx';
 
 const DISMISSED_KEY = 'lumen-promo-dismissed';
 
 export default function PromoBanner() {
-  const { config } = useApp();
+  const { config } = useCatalogue();
   const [state, setState] = useState(() =>
     localStorage.getItem(DISMISSED_KEY) === '1' ? 'dismissed' : 'waiting'
   );
