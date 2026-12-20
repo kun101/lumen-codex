@@ -4,6 +4,7 @@ import express from 'express';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { sortProducts } from '../src/lib/search.js';
 import api from './api.js';
 import { phonePrintMedia } from '../src/lib/phonePrintMedia.js';
 
@@ -37,6 +38,19 @@ function productPreloads(pathname) {
     ...reviewPreloads,
     `</api/products/${product[1]}>; rel=preload; as=fetch; crossorigin`,
   ].join(', ');
+}
+
+// Hint only the default shop grid. Product data can change after startup,
+// so resolve its first row from the same catalogue and order as the client.
+function shopPreloads() {
+  const products = JSON.parse(fs.readFileSync(path.join(__dirname, 'data/products.json'), 'utf8'));
+  return sortProducts(products, 'featured').slice(0, 2).flatMap(({ image }) => {
+    const key = image.replace(/^\/images\/products\/(.+)\.png$/, 'src/phone-thumbnails/$1.webp');
+    const thumbnail = manifest[key];
+    return thumbnail
+      ? [`</${thumbnail.file}>; rel=preload; as=image; media="(max-width: 440px) and (max-resolution: 2dppx)"`]
+      : [];
+  }).join(', ');
 }
 
 const app = express();
@@ -95,7 +109,7 @@ app.get('/{*path}', (req, res) => {
       '</images/hero-portrait.webp>; rel=preload; as=image; media="(51/100 < aspect-ratio <= 7/10), (width > 767px) and (max-aspect-ratio: 7/10)"; fetchpriority=high',
     ].join(', '));
   }
-  const preloads = productPreloads(req.path);
+  const preloads = /^\/shop\/?$/.test(req.originalUrl) ? shopPreloads() : productPreloads(req.path);
   if (preloads) res.set('Link', preloads);
   const html = fs.readFileSync(path.join(DIST, 'index.html'), 'utf8');
   res.type('html').send(html);
