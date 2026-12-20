@@ -104,7 +104,7 @@ app.use((req, res, next) => {
 });
 
 // Revalidate unversioned hero images on every visit, including after deploys.
-app.get(['/images/hero-tall-mobile.webp', '/images/hero-portrait.webp', '/images/hero-display.webp'],
+app.get(['/images/hero-tall-mobile.webp', '/images/hero-portrait.webp', '/images/hero-portrait-mobile.webp', '/images/hero-display.webp', '/images/hero-display-mobile.webp'],
   express.static(DIST, {
     setHeaders(res) {
       res.set('Cache-Control', 'public, no-cache');
@@ -131,7 +131,9 @@ app.get('/{*path}', (req, res) => {
   if (req.path === '/') {
     res.set('Link', [
       '</images/hero-tall-mobile.webp>; rel=preload; as=image; media="(max-width: 767px) and (max-aspect-ratio: 51/100)"; fetchpriority=high',
-      '</images/hero-portrait.webp>; rel=preload; as=image; media="(51/100 < aspect-ratio <= 7/10), (width > 767px) and (max-aspect-ratio: 7/10)"; fetchpriority=high',
+      '</images/hero-portrait-mobile.webp>; rel=preload; as=image; media="(max-width: 767px) and (51/100 < aspect-ratio <= 7/10)"; fetchpriority=high',
+      '</images/hero-display-mobile.webp>; rel=preload; as=image; media="(max-width: 767px) and (aspect-ratio > 7/10)"; fetchpriority=high',
+      '</images/hero-portrait.webp>; rel=preload; as=image; media="(width > 767px) and (max-aspect-ratio: 7/10)"; fetchpriority=high',
     ].join(', '));
   }
   const preloads = /^\/shop\/?$/.test(req.originalUrl) ? shopPreloads() : productPreloads(req.path);
