@@ -7,3 +7,6 @@ for (const file of readdirSync(assets)) {
   const source = readFileSync(new URL(file, assets));
   writeFileSync(new URL(file + '.br', assets), brotliCompressSync(source));
 }
+
+const shell = new URL('../dist/index.html', import.meta.url);
+writeFileSync(new URL('../dist/index.html.br', import.meta.url), brotliCompressSync(readFileSync(shell)));
