@@ -52,6 +52,7 @@ function FeaturedCarousel({ products }) {
           <div className="row align-items-center g-5">
             <div className="col-md-6">
               <PrintImage
+                home
                 ref={i === next ? nextImage : null}
                 loading={inView && i === next ? 'eager' : 'lazy'}
                 width={p.imageWidth}
@@ -129,7 +130,7 @@ export default function Home() {
             {categories.map((c) => (
               <div className="col-md-4" key={c.key}>
                 <Link to={`/shop?cat=${c.key}`} className="category-tile reveal" data-testid={`category-tile-${c.key}`}>
-                  <PrintImage loading="lazy" image={c.cover.image} alt="" />
+                  <PrintImage home loading="lazy" image={c.cover.image} alt="" />
                   <span className="category-label">
                     {c.label} <small>{c.count} prints</small>
                   </span>

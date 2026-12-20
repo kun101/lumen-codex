@@ -8,14 +8,16 @@ const phones = import.meta.glob('../phone-prints/*.webp', { eager: true, import:
 const details = import.meta.glob('../detail-prints/*.webp', { eager: true, import: 'default' });
 
 // Keep the full-size source for larger displays and prints without a derivative.
-export default function PrintImage({ image, card = false, detail = false, ...props }) {
+export default function PrintImage({ image, card = false, detail = false, home = false, ...props }) {
   const key = image.replace(/^\/images\/products\/(.+)\.png$/, '$1.webp');
-  const medium = (detail || card) && details[`../detail-prints/${key}`];
+  const medium = (detail || card || home) && details[`../detail-prints/${key}`];
   const phone = (detail && medium) || phones[`../phone-prints/${key}`];
   const narrow = card && phoneThumbnail(image);
   const small = card && thumbnail(image);
   return (
     <picture>
+      {/* The home carousel and tiles leave 1.5rem of horizontal gutters. */}
+      {home && medium && <source media="(max-width: calc(336px + 1.5em)) and (max-resolution: 2dppx)" srcSet={medium} />}
       {/* Two-column cards have 24px gutters. Keep at least two source pixels per CSS pixel. */}
       {narrow && <source media="(max-width: 440px) and (max-resolution: 2dppx)" srcSet={narrow} />}
       {small && <source media="(max-width: 560px) and (max-resolution: 2dppx)" srcSet={small} />}
