@@ -13,6 +13,17 @@ const thumbnails = import.meta.glob('../thumbnails/*.webp', { eager: true, impor
 
 const avatars = import.meta.glob('../avatars/*.webp', { eager: true, import: 'default' });
 
+const compactAvatars = import.meta.glob('../avatars/2x/*.webp', { eager: true, import: 'default' });
+
+// Testimonials display at 56 CSS pixels. Leave unknown avatars on the original URL.
+export function avatarSources(url) {
+  if (!url) return undefined;
+  const key = url.replace(/^\/images\/avatars\/(.+)\.png$/, '$1.webp');
+  const compact = compactAvatars[`../avatars/2x/${key}`];
+  const full = avatars[`../avatars/${key}`];
+  return compact && full ? `${compact} 112w, ${full} 168w` : undefined;
+}
+
 export function compactThumbnail(url) {
   return compactCards[url.replace(/^\/images\/products\/(.+)\.png$/, '../compact-thumbnails/$1.webp')];
 }
