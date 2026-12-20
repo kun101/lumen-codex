@@ -86,12 +86,16 @@ for (const file of versioned) {
   }
 }
 
+const encodings = ['br', 'gzip', 'deflate', 'identity'];
+function acceptsBrotli(req) {
+  return !req.headers.range && new Negotiator(req).encoding(encodings, { preferred: encodings }) === 'br';
+}
+
 app.use((req, res, next) => {
   const bundle = brotli.get(req.path);
   if (!bundle || !['GET', 'HEAD'].includes(req.method)) return next();
   res.vary('Accept-Encoding');
-  const encodings = ['br', 'gzip', 'deflate', 'identity'];
-  if (req.headers.range || new Negotiator(req).encoding(encodings, { preferred: encodings }) !== 'br') return next();
+  if (!acceptsBrotli(req)) return next();
   res.set('Content-Encoding', 'br');
   res.set('Cache-Control', 'public, max-age=31536000, immutable');
   res.type(path.extname(req.path)).send(bundle);
@@ -115,6 +119,11 @@ app.use(express.static(DIST, {
   },
 }));
 
+// Keep the shell alongside the manifest for this deployment. Link headers
+// still depend on the URL and current catalogue, even for identical HTML.
+const shellPath = path.join(DIST, 'index.html');
+const shellBr = fs.existsSync(shellPath + '.br') ? fs.readFileSync(shellPath + '.br') : null;
+
 // Single-page app: every other route is rendered in the browser.
 app.get('/{*path}', (req, res) => {
   if (req.path === '/') {
@@ -125,8 +134,12 @@ app.get('/{*path}', (req, res) => {
   }
   const preloads = /^\/shop\/?$/.test(req.originalUrl) ? shopPreloads() : productPreloads(req.path);
   if (preloads) res.set('Link', preloads);
-  const html = fs.readFileSync(path.join(DIST, 'index.html'), 'utf8');
-  res.type('html').send(html);
+  res.vary('Accept-Encoding');
+  res.type('html');
+  if (shellBr && acceptsBrotli(req)) {
+    return res.set('Content-Encoding', 'br').send(shellBr);
+  }
+  res.send(fs.readFileSync(shellPath, 'utf8'));
 });
 
 export default app;
