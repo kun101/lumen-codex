@@ -2,6 +2,8 @@ import React from 'react';
 import { phoneThumbnail, printImage, thumbnail } from '../lib/printImage.js';
 import { phonePrintMedia } from '../lib/phonePrintMedia.js';
 
+// Featured prints and category covers, resized from masters at WebP quality 96.
+const covers = import.meta.glob('../home-prints/*.webp', { eager: true, import: 'default' });
 const phones = import.meta.glob('../phone-prints/*.webp', { eager: true, import: 'default' });
 
 // The product frame leaves at most 328 CSS pixels for artwork on a 432px phone.
@@ -10,6 +12,7 @@ const details = import.meta.glob('../detail-prints/*.webp', { eager: true, impor
 // Keep the full-size source for larger displays and prints without a derivative.
 export default function PrintImage({ image, card = false, detail = false, home = false, ...props }) {
   const key = image.replace(/^\/images\/products\/(.+)\.png$/, '$1.webp');
+  const cover = home && covers[`../home-prints/${key}`];
   const medium = (detail || card || home) && details[`../detail-prints/${key}`];
   const phone = (detail && medium) || phones[`../phone-prints/${key}`];
   const narrow = card && phoneThumbnail(image);
@@ -18,6 +21,7 @@ export default function PrintImage({ image, card = false, detail = false, home =
     <picture>
       {/* The home carousel and tiles leave 1.5rem of horizontal gutters. */}
       {home && medium && <source media="(max-width: calc(336px + 1.5em)) and (max-resolution: 2dppx)" srcSet={medium} />}
+      {cover && <source media="(max-width: calc(392px + 1.5em)) and (max-resolution: 2dppx)" srcSet={cover} />}
       {/* Two-column cards have 24px gutters. Keep at least two source pixels per CSS pixel. */}
       {narrow && <source media="(max-width: 440px) and (max-resolution: 2dppx)" srcSet={narrow} />}
       {small && <source media="(max-width: 560px) and (max-resolution: 2dppx)" srcSet={small} />}
