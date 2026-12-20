@@ -126,11 +126,16 @@ router.get('/products', (req, res) => {
   res.json({ total: list.length, products: list });
 });
 
+// loadCatalogue replaces all product objects when any product or review
+// changes, so a recommendation list is valid for the lifetime of its key.
+const recommendations = new WeakMap();
+
 router.get('/products/:slug', (req, res) => {
   const products = loadCatalogue();
   const product = products.find((p) => p.slug === req.params.slug);
   if (!product) return res.status(404).json({ error: 'Product not found' });
-  res.json({ ...product, related: related(product, products) });
+  if (!recommendations.has(product)) recommendations.set(product, related(product, products));
+  res.json({ ...product, related: recommendations.get(product) });
 });
 
 function loadTestimonials() {
