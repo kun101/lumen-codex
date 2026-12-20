@@ -3,9 +3,12 @@ import { useEffect } from 'react';
 export function reveal() {
   const threshold = window.innerHeight - 40;
   const elements = Array.from(document.querySelectorAll('.reveal'));
-  const tops = elements.map((el) => el.getBoundingClientRect().top);
+  // Keep the original indices for staggered delays, but skip completed fades.
+  const entering = elements.map((el) =>
+    !el.classList.contains('is-visible') && el.getBoundingClientRect().top < threshold
+  );
   elements.forEach((el, i) => {
-    if (tops[i] < threshold) {
+    if (entering[i]) {
       el.classList.add('is-visible');
       el.style.transitionDelay = `${(i % 4) * 60}ms`;
     }
