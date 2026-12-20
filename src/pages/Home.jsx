@@ -3,7 +3,7 @@ import PrintImage from '../components/PrintImage.jsx';
 import { smallImage } from '../lib/printImage.js';
 import { Link } from 'react-router-dom';
 import { sortProducts } from '../lib/search.js';
-import { useApp, useCarousel } from '../context/AppContext.jsx';
+import { useCatalogue, useCarousel } from '../context/AppContext.jsx';
 import ProductCard from '../components/ProductCard.jsx';
 import { CATEGORY_LABELS, formatPrice } from '../lib/format.js';
 import { useReveal } from '../lib/useReveal.js';
@@ -91,7 +91,7 @@ function FeaturedCarousel({ products }) {
 }
 
 export default function Home() {
-  const { config, products, testimonials } = useApp();
+  const { config, products, testimonials } = useCatalogue();
   useReveal();
 
   useEffect(() => {

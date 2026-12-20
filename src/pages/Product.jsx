@@ -10,18 +10,58 @@ import { useReveal } from '../lib/useReveal.js';
 
 const PriceHistory = React.lazy(() => import('../components/PriceHistory.jsx'));
 
-export default function Product() {
-  const { slug } = useParams();
+function PurchaseControls({ product }) {
   const { addToCart } = useApp();
-  const [{ product, ReviewList }, setDetails] = useState({});
   const [size, setSize] = useState('A4');
   const [quantity, setQuantity] = useState(1);
+
+  return (
+    <>
+      <p className="product-price" data-testid="product-price">{formatPrice(product.prices[size])}</p>
+
+      <div className="size-options" role="group" aria-label="Size">
+        {product.sizes.map((s) => (
+          <button
+            key={s}
+            type="button"
+            className={`size-option ${size === s ? 'selected' : ''}`}
+            aria-pressed={size === s}
+            onClick={() => setSize(s)}
+            data-testid={`size-${s}`}
+          >
+            <strong>{s}</strong>
+            <small>{SIZE_LABELS[s]}</small>
+          </button>
+        ))}
+      </div>
+
+      <div className="buy-row">
+        <label className="visually-hidden" htmlFor="quantity">Quantity</label>
+        <input
+          id="quantity"
+          type="number"
+          min="1"
+          max="10"
+          className="form-control quantity-input"
+          value={quantity}
+          onChange={(e) => setQuantity(Math.max(1, Math.min(10, Number(e.target.value) || 1)))}
+          data-testid="quantity-input"
+        />
+        <button type="button" className="btn btn-dark btn-lg flex-grow-1" onClick={() => addToCart(product, size, quantity)} data-testid="add-to-cart">
+          <i className="fa-solid fa-bag-shopping" aria-hidden="true" /> Add to cart
+        </button>
+      </div>
+    </>
+  );
+}
+
+export default function Product() {
+  const { slug } = useParams();
+  const [{ product, ReviewList }, setDetails] = useState({});
   useReveal();
 
   useEffect(() => {
     setDetails({});
-    setSize('A4');
-    setQuantity(1);
     // Fetch the review renderer and its date library alongside the product.
     let current = true;
     Promise.all([
@@ -72,40 +112,7 @@ export default function Product() {
             <a href="#reviews" className="product-rating">
               <Stars rating={product.rating} /> <span>{product.rating.toFixed(1)} · {product.reviewCount} reviews</span>
             </a>
-            <p className="product-price" data-testid="product-price">{formatPrice(product.prices[size])}</p>
-
-            <div className="size-options" role="group" aria-label="Size">
-              {product.sizes.map((s) => (
-                <button
-                  key={s}
-                  type="button"
-                  className={`size-option ${size === s ? 'selected' : ''}`}
-                  aria-pressed={size === s}
-                  onClick={() => setSize(s)}
-                  data-testid={`size-${s}`}
-                >
-                  <strong>{s}</strong>
-                  <small>{SIZE_LABELS[s]}</small>
-                </button>
-              ))}
-            </div>
-
-            <div className="buy-row">
-              <label className="visually-hidden" htmlFor="quantity">Quantity</label>
-              <input
-                id="quantity"
-                type="number"
-                min="1"
-                max="10"
-                className="form-control quantity-input"
-                value={quantity}
-                onChange={(e) => setQuantity(Math.max(1, Math.min(10, Number(e.target.value) || 1)))}
-                data-testid="quantity-input"
-              />
-              <button type="button" className="btn btn-dark btn-lg flex-grow-1" onClick={() => addToCart(product, size, quantity)} data-testid="add-to-cart">
-                <i className="fa-solid fa-bag-shopping" aria-hidden="true" /> Add to cart
-              </button>
-            </div>
+            <PurchaseControls key={product.id} product={product} />
 
             <div className="edition">
               <div className="d-flex justify-content-between">
