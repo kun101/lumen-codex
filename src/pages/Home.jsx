@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import PrintImage from '../components/PrintImage.jsx';
-import { smallImage } from '../lib/printImage.js';
+import { avatarSources, smallImage } from '../lib/printImage.js';
 import { Link } from 'react-router-dom';
 import { sortProducts } from '../lib/search.js';
 import { useCatalogue, useCarousel } from '../context/AppContext.jsx';
@@ -195,7 +195,14 @@ export default function Home() {
                 <figure className="testimonial reveal">
                   <blockquote>“{t.quote}”</blockquote>
                   <figcaption>
-                    <img loading="lazy" src={smallImage(t.avatar)} alt="" className="testimonial-avatar" />
+                    <img
+                      loading="lazy"
+                      sizes="56px"
+                      srcSet={avatarSources(t.avatar)}
+                      src={smallImage(t.avatar)}
+                      alt=""
+                      className="testimonial-avatar"
+                    />
                     <span>
                       <strong>{t.name}</strong>
                       <small>{t.location}</small>
