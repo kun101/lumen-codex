@@ -6,7 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { sortProducts } from '../src/lib/search.js';
 import api from './api.js';
-import { compactDetailMedia, phonePrintMedia } from '../src/lib/phonePrintMedia.js';
+import { compactCardMedia, phoneCardMedia, compactDetailMedia, phonePrintMedia } from '../src/lib/phonePrintMedia.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DIST = path.join(__dirname, '..', 'dist');
@@ -54,9 +54,13 @@ function shopPreloads() {
   const link = sortProducts(products, 'featured').slice(0, 2).flatMap(({ image }) => {
     const key = image.replace(/^\/images\/products\/(.+)\.png$/, 'src/phone-thumbnails/$1.webp');
     const thumbnail = manifest[key];
-    return thumbnail
-      ? [`</${thumbnail.file}>; rel=preload; as=image; media="(max-width: 440px) and (max-resolution: 2dppx)"`]
-      : [];
+    const compact = manifest[key.replace('phone-thumbnails/', 'compact-thumbnails/')];
+    const hint = (asset, media) => `</${asset.file}>; rel=preload; as=image; media="${media}"`;
+    const wider = compact ? `${phoneCardMedia} and (width > calc(368px + 3em))` : phoneCardMedia;
+    return [
+      ...(compact ? [hint(compact, compactCardMedia)] : []),
+      ...(thumbnail ? [hint(thumbnail, wider)] : []),
+    ];
   }).join(', ');
   shopHints = { source, link };
   return link;
