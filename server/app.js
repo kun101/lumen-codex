@@ -42,15 +42,21 @@ function productPreloads(pathname) {
 
 // Hint only the default shop grid. Product data can change after startup,
 // so resolve its first row from the same catalogue and order as the client.
+let shopHints;
 function shopPreloads() {
-  const products = JSON.parse(fs.readFileSync(path.join(__dirname, 'data/products.json'), 'utf8'));
-  return sortProducts(products, 'featured').slice(0, 2).flatMap(({ image }) => {
+  const source = fs.readFileSync(path.join(__dirname, 'data/products.json'));
+  if (shopHints && source.equals(shopHints.source)) return shopHints.link;
+
+  const products = JSON.parse(source.toString());
+  const link = sortProducts(products, 'featured').slice(0, 2).flatMap(({ image }) => {
     const key = image.replace(/^\/images\/products\/(.+)\.png$/, 'src/phone-thumbnails/$1.webp');
     const thumbnail = manifest[key];
     return thumbnail
       ? [`</${thumbnail.file}>; rel=preload; as=image; media="(max-width: 440px) and (max-resolution: 2dppx)"`]
       : [];
   }).join(', ');
+  shopHints = { source, link };
+  return link;
 }
 
 const app = express();
