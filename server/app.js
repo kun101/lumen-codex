@@ -26,7 +26,7 @@ function productPreloads(pathname) {
   const product = pathname.match(/^\/product\/([a-z0-9-]+)\/?$/);
   const print = product && manifest[`src/prints/${product[1]}.webp`];
   if (!print) return null;
-  const phone = manifest[`src/phone-prints/${product[1]}.webp`];
+  const phone = manifest[`src/detail-prints/${product[1]}.webp`] ?? manifest[`src/phone-prints/${product[1]}.webp`];
   const full = `</${print.file}>; rel=preload; as=image`;
   const artwork = phone ? [
     `</${phone.file}>; rel=preload; as=image; media="${phonePrintMedia}"`,

@@ -62,7 +62,7 @@ export default function Product() {
       <div className="row g-5">
         <div className="col-lg-7">
           <div className="product-media">
-            <PrintImage width={product.imageWidth} height={product.imageHeight} image={product.image} alt={product.title} className="product-main-image" data-testid="product-image" />
+            <PrintImage detail width={product.imageWidth} height={product.imageHeight} image={product.image} alt={product.title} className="product-main-image" data-testid="product-image" />
           </div>
         </div>
         <div className="col-lg-5">
@@ -145,7 +145,7 @@ export default function Product() {
         <h2>See it on a wall</h2>
         <div className="room-preview" data-testid="room-preview">
           <div className="room-frame">
-            <PrintImage image={product.image} alt={`${product.title} framed on a living room wall`} />
+            <PrintImage detail image={product.image} alt={`${product.title} framed on a living room wall`} />
           </div>
         </div>
       </section>
