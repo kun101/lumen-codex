@@ -28,8 +28,15 @@ export default function PrintImage({ image, card = false, detail = false, home =
       {/* Two-column cards have 24px gutters. Keep at least two source pixels per CSS pixel. */}
       {compact && <source media={compactCardMedia} srcSet={compact} />}
       {narrow && <source media={phoneCardMedia} srcSet={narrow} />}
-      {/* At 388px the card is 170px wide, requiring 510px at 3×. */}
-      {small && <source media="(max-width: 560px) and (max-resolution: 2dppx), (max-width: 388px) and (max-resolution: 3dppx)" srcSet={small} />}
+      {/* 512px covers a 186px card at 2.75× or a 170px card at 3×. */}
+      {small && (
+        <source
+          media="(max-width: 560px) and (max-resolution: 2dppx),
+                 (max-width: 420px) and (max-resolution: 2.75dppx),
+                 (max-width: 388px) and (max-resolution: 3dppx)"
+          srcSet={small}
+        />
+      )}
       {/* At 480px, the two-column grid needs 216 × 3 = 648px per print. */}
       {card && medium && <source media="(max-width: 480px) and (max-resolution: 3dppx)" srcSet={medium} />}
       {detail && large && <source media={compactDetailMedia} srcSet={large} />}
