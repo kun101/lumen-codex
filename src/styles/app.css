@@ -755,6 +755,14 @@ a {
   background: url('/images/room.webp') center / cover no-repeat;
 }
 
+/* 1440 physical pixels cover 480 CSS pixels at 3× or 720 at 2×. */
+@media (max-width: 480px) and (max-resolution: 3dppx),
+       (max-width: 720px) and (max-resolution: 2dppx) {
+  .room-preview {
+    background-image: url('/images/room-medium.webp');
+  }
+}
+
 @media (max-width: 480px) and (max-resolution: 2dppx) {
   .room-preview {
     background-image: url('/images/room-mobile.webp');
