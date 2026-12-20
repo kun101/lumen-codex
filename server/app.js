@@ -91,6 +91,14 @@ app.use((req, res, next) => {
   res.type(path.extname(req.path)).send(bundle);
 });
 
+// Revalidate unversioned hero images on every visit, including after deploys.
+app.get(['/images/hero-tall-mobile.webp', '/images/hero-portrait.webp', '/images/hero-display.webp'],
+  express.static(DIST, {
+    setHeaders(res) {
+      res.set('Cache-Control', 'public, no-cache');
+    },
+  }));
+
 app.use(express.static(DIST, {
   etag: false,
   lastModified: false,
