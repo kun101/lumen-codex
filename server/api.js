@@ -1,3 +1,5 @@
+import { brotliCompressSync, constants } from 'node:zlib';
+import { acceptsBrotli } from './encoding.js';
 import express, { Router } from 'express';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -144,10 +146,24 @@ function loadTestimonials() {
 
 router.get('/testimonials', (req, res) => res.json({ testimonials: loadTestimonials() }));
 
-// Product details fetch reviews and price history separately.
+// The catalogue identity tracks both product and review bytes. Testimonials
+// are edited separately, so include their contents in the snapshot too.
+let storefront;
 router.get('/storefront', (req, res) => {
-  const products = SORTS.featured(loadCatalogue()).map(({ reviews, priceHistory, ...summary }) => summary);
-  res.json({ config: storeConfig(), products, testimonials: loadTestimonials() });
+  const catalogue = loadCatalogue();
+  const testimonials = loadTestimonials();
+  const key = JSON.stringify(testimonials);
+  if (storefront?.catalogue !== catalogue || storefront.key !== key) {
+    const products = SORTS.featured(catalogue).map(({ reviews, priceHistory, ...summary }) => summary);
+    const json = JSON.stringify({ config: storeConfig(), products, testimonials });
+    storefront = { catalogue, key, json };
+  }
+  res.type('json').vary('Accept-Encoding');
+  if (!acceptsBrotli(req)) return res.send(storefront.json);
+  storefront.br ??= brotliCompressSync(storefront.json, {
+    params: { [constants.BROTLI_PARAM_QUALITY]: 5 },
+  });
+  res.set('Content-Encoding', 'br').send(storefront.br);
 });
 
 // ---------------------------------------------------------------------------
