@@ -46,18 +46,19 @@ export function sortProducts(list, sort) {
   }
 }
 
-function levenshtein(a, b) {
-  const dp = [];
-  for (let i = 0; i <= a.length; i++) {
-    dp.push([]);
-    for (let j = 0; j <= b.length; j++) dp[i].push(i === 0 ? j : j === 0 ? i : 0);
-  }
+function levenshtein(a, b, row) {
+  for (let j = 0; j <= b.length; j++) row[j] = j;
   for (let i = 1; i <= a.length; i++) {
+    // Save the previous diagonal before overwriting each cell in place.
+    let diagonal = row[0];
+    row[0] = i;
     for (let j = 1; j <= b.length; j++) {
-      dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      const above = row[j];
+      row[j] = Math.min(above + 1, row[j - 1] + 1, diagonal + (a[i - 1] === b[j - 1] ? 0 : 1));
+      diagonal = above;
     }
   }
-  return dp[a.length][b.length];
+  return row[b.length];
 }
 
 // Build only on a failed search. Replacing the catalogue starts a fresh index.
@@ -82,12 +83,13 @@ function suggestionWords(products) {
 export function suggestTerm(query, products) {
   const q = query.trim().toLowerCase();
   if (q.length < 3) return null;
+  const row = [];
   let best = null;
   let bestDistance = Math.max(1, Math.floor(q.length / 3)) + 1;
   for (const word of suggestionWords(products)) {
     // Length difference bounds edit distance. The earlier word wins ties.
     if (Math.abs(q.length - word.length) >= bestDistance) continue;
-    const d = levenshtein(q, word);
+    const d = levenshtein(q, word, row);
     if (d < bestDistance) {
       best = word;
       bestDistance = d;
