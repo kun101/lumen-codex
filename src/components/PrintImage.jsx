@@ -25,6 +25,15 @@ export default function PrintImage({ image, card = false, detail = false, home =
       {/* The home carousel and tiles leave 1.5rem of horizontal gutters. */}
       {home && medium && <source media="(max-width: calc(336px + 1.5em)) and (max-resolution: 2dppx)" srcSet={medium} />}
       {cover && <source media="(max-width: calc(392px + 1.5em)) and (max-resolution: 2dppx)" srcSet={cover} />}
+      {/* The 864px print covers 432px at 2×, 384px at 2.25× or 345px at 2.5×. */}
+      {home && large && (
+        <source
+          media="(max-width: calc(432px + 1.5em)) and (max-resolution: 2dppx),
+                 (max-width: calc(384px + 1.5em)) and (max-resolution: 2.25dppx),
+                 (max-width: calc(345px + 1.5em)) and (max-resolution: 2.5dppx)"
+          srcSet={large}
+        />
+      )}
       {/* Two-column cards have 24px gutters. Keep at least two source pixels per CSS pixel. */}
       {compact && <source media={compactCardMedia} srcSet={compact} />}
       {narrow && <source media={phoneCardMedia} srcSet={narrow} />}
