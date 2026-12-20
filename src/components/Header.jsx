@@ -1,4 +1,6 @@
 import React, { useEffect, useState } from 'react';
+import brand2x from '../brand-2x.webp';
+import brand3x from '../brand-3x.webp';
 import brand from '../brand.webp';
 import { Link, NavLink } from 'react-router-dom';
 import { useApp } from '../context/AppContext.jsx';
@@ -18,7 +20,7 @@ export default function Header() {
     <header className={`site-header ${scrolled ? 'is-scrolled' : ''}`}>
       <div className="container d-flex align-items-center justify-content-between">
         <Link to="/" className="brand" aria-label="Lumen Prints home">
-          <img src={brand} alt="" className="brand-logo" />
+          <img src={brand} srcSet={`${brand2x} 2x, ${brand3x} 3x, ${brand} 4x`} alt="" className="brand-logo" />
           <span>Lumen Prints</span>
         </Link>
         <nav className="site-nav" aria-label="Main">
