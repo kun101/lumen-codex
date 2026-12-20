@@ -1,13 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import moment from 'moment';
+import { catalogueDate } from '../lib/catalogueDate.js';
 import Stars from './Stars.jsx';
 import { reveal } from '../lib/useReveal.js';
 
 function reviewDate(date) {
-  // Catalogue dates represent local midnight. Skip general ISO parsing for this format.
-  const created = typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date)
-    ? moment([Number(date.slice(0, 4)), Number(date.slice(5, 7)) - 1, Number(date.slice(8))])
-    : moment(date);
+  const created = catalogueDate(date);
   return { long: created.format('LL'), relative: created.fromNow() };
 }
 

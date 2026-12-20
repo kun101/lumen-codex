@@ -2,7 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import {
   Chart, LineController, LineElement, PointElement, CategoryScale, LinearScale, Filler, Tooltip,
 } from 'chart.js';
-import moment from 'moment';
+import { catalogueDate } from '../lib/catalogueDate.js';
 
 Chart.register(LineController, LineElement, PointElement, CategoryScale, LinearScale, Filler, Tooltip);
 
@@ -12,7 +12,7 @@ export default function PriceHistory({ history }) {
     const chart = new Chart(canvas.current, {
       type: 'line',
       data: {
-        labels: history.map((h) => moment(h.date).format('MMM D')),
+        labels: history.map((h) => catalogueDate(h.date).format('MMM D')),
         datasets: [{
           data: history.map((h) => h.price),
           borderColor: '#c2502b',
