@@ -1,4 +1,4 @@
-import Negotiator from 'negotiator';
+import { acceptsBrotli } from './encoding.js';
 import compression from 'compression';
 import express from 'express';
 import fs from 'node:fs';
@@ -84,11 +84,6 @@ for (const file of versioned) {
   if (/\.(css|js)$/.test(file) && fs.existsSync(file + '.br')) {
     brotli.set(file.slice(DIST.length), fs.readFileSync(file + '.br'));
   }
-}
-
-const encodings = ['br', 'gzip', 'deflate', 'identity'];
-function acceptsBrotli(req) {
-  return !req.headers.range && new Negotiator(req).encoding(encodings, { preferred: encodings }) === 'br';
 }
 
 app.use((req, res, next) => {
