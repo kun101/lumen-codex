@@ -5,24 +5,33 @@ const DISMISSED_KEY = 'lumen-promo-dismissed';
 
 export default function PromoBanner() {
   const { config } = useApp();
-  const [visible, setVisible] = useState(false);
+  const [state, setState] = useState(() =>
+    localStorage.getItem(DISMISSED_KEY) === '1' ? 'dismissed' : 'waiting'
+  );
 
   useEffect(() => {
-    if (localStorage.getItem(DISMISSED_KEY) === '1') return undefined;
+    if (state !== 'waiting') return undefined;
     // Wait for the page to settle before showing the promotion.
-    const timer = setTimeout(() => setVisible(true), 600);
+    const timer = setTimeout(() => setState('visible'), 600);
     return () => clearTimeout(timer);
-  }, []);
+  }, [state]);
 
-  if (!visible) return null;
+  if (state === 'dismissed') return null;
 
   const dismiss = () => {
     localStorage.setItem(DISMISSED_KEY, '1');
-    setVisible(false);
+    setState('dismissed');
   };
 
   return (
-    <div className="promo-banner" data-testid="promo-banner" role="region" aria-label="Promotion">
+    // Reserve the exact wrapped height without exposing the promotion early.
+    <div
+      className="promo-banner"
+      style={state === 'waiting' ? { visibility: 'hidden' } : undefined}
+      data-testid="promo-banner"
+      role="region"
+      aria-label="Promotion"
+    >
       <div className="container d-flex align-items-center justify-content-center gap-2">
         <i className="fa-solid fa-truck-fast" aria-hidden="true" />
         <span>
