@@ -10,7 +10,8 @@ const details = import.meta.glob('../detail-prints/*.webp', { eager: true, impor
 // Keep the full-size source for larger displays and prints without a derivative.
 export default function PrintImage({ image, card = false, detail = false, ...props }) {
   const key = image.replace(/^\/images\/products\/(.+)\.png$/, '$1.webp');
-  const phone = (detail && details[`../detail-prints/${key}`]) || phones[`../phone-prints/${key}`];
+  const medium = (detail || card) && details[`../detail-prints/${key}`];
+  const phone = (detail && medium) || phones[`../phone-prints/${key}`];
   const narrow = card && phoneThumbnail(image);
   const small = card && thumbnail(image);
   return (
@@ -18,6 +19,8 @@ export default function PrintImage({ image, card = false, detail = false, ...pro
       {/* Two-column cards have 24px gutters. Keep at least two source pixels per CSS pixel. */}
       {narrow && <source media="(max-width: 440px) and (max-resolution: 2dppx)" srcSet={narrow} />}
       {small && <source media="(max-width: 560px) and (max-resolution: 2dppx)" srcSet={small} />}
+      {/* At 480px, the two-column grid needs 216 × 3 = 648px per print. */}
+      {card && medium && <source media="(max-width: 480px) and (max-resolution: 3dppx)" srcSet={medium} />}
       {phone && <source media={card ? '(max-resolution: 2dppx), (max-width: 560px) and (max-resolution: 3dppx)' : phonePrintMedia} srcSet={phone} />}
       <img {...props} src={printImage(image)} />
     </picture>
