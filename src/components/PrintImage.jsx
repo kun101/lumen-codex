@@ -1,9 +1,8 @@
 import React from 'react';
-import { phoneThumbnail, printImage, thumbnail } from '../lib/printImage.js';
+import { compactThumbnail, phoneThumbnail, printImage, thumbnail } from '../lib/printImage.js';
 import { compactCardMedia, phoneCardMedia, compactDetailMedia, phonePrintMedia } from '../lib/phonePrintMedia.js';
 
 // Featured prints and category covers, resized from masters at WebP quality 96.
-const compactCards = import.meta.glob('../compact-thumbnails/*.webp', { eager: true, import: 'default' });
 const covers = import.meta.glob('../home-prints/*.webp', { eager: true, import: 'default' });
 const phones = import.meta.glob('../phone-prints/*.webp', { eager: true, import: 'default' });
 
@@ -17,7 +16,7 @@ export default function PrintImage({ image, card = false, detail = false, home =
   const medium = (detail || card || home) && details[`../detail-prints/${key}`];
   const large = phones[`../phone-prints/${key}`];
   const phone = (detail && medium) || large;
-  const compact = card && compactCards[`../compact-thumbnails/${key}`];
+  const compact = card && compactThumbnail(image);
   const narrow = card && phoneThumbnail(image);
   const small = card && thumbnail(image);
   return (

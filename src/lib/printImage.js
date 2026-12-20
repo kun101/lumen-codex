@@ -7,10 +7,15 @@ export function printImage(url) {
   return prints[key] ?? url;
 }
 
+const compactCards = import.meta.glob('../compact-thumbnails/*.webp', { eager: true, import: 'default' });
 const phoneThumbnails = import.meta.glob('../phone-thumbnails/*.webp', { eager: true, import: 'default' });
 const thumbnails = import.meta.glob('../thumbnails/*.webp', { eager: true, import: 'default' });
 
 const avatars = import.meta.glob('../avatars/*.webp', { eager: true, import: 'default' });
+
+export function compactThumbnail(url) {
+  return compactCards[url.replace(/^\/images\/products\/(.+)\.png$/, '../compact-thumbnails/$1.webp')];
+}
 
 export function thumbnail(url) {
   const key = url.replace(/^\/images\/products\/(.+)\.png$/, '../thumbnails/$1.webp');
@@ -20,7 +25,7 @@ export function thumbnail(url) {
 export function smallImage(url) {
   if (!url) return url;
   const avatarKey = url.replace(/^\/images\/avatars\/(.+)\.png$/, '../avatars/$1.webp');
-  return thumbnail(url) ?? avatars[avatarKey] ?? url;
+  return compactThumbnail(url) ?? thumbnail(url) ?? avatars[avatarKey] ?? url;
 }
 
 export function phoneThumbnail(url) {
