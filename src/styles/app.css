@@ -180,10 +180,24 @@ a {
   background-position: center right;
 }
 
+/* Mobile uses an 82% tint across the entire image. */
+@media (max-width: 767px) {
+  .hero {
+    background-image: url("/images/hero-display-mobile.webp");
+  }
+}
+
 /* With a minimum height of 70vh, only the rightmost square can be visible. */
 @media (max-aspect-ratio: 7/10) {
   .hero {
     background-image: url("/images/hero-portrait.webp");
+  }
+}
+
+/* The mobile overlay masks fine detail across the entire portrait crop. */
+@media (max-width: 767px) and (max-aspect-ratio: 7/10) {
+  .hero {
+    background-image: url("/images/hero-portrait-mobile.webp");
   }
 }
 
