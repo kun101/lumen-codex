@@ -37,11 +37,18 @@ export default function PrintImage({ image, card = false, detail = false, home =
       )}
       {/* A 192px card needs 576 pixels on a 3× phone. */}
       {card && retina && <source media="(max-width: calc(384px + 3em)) and (max-resolution: 3dppx)" srcSet={retina} />}
-      {/* At 480px, the two-column grid needs 216 × 3 = 648px per print. */}
-      {card && medium && <source media="(max-width: 480px) and (max-resolution: 3dppx)" srcSet={medium} />}
+      {/* 672px covers 192 CSS pixels at 3.5× or 168 at 4×. */}
+      {card && medium && (
+        <source
+          media="(max-width: 480px) and (max-resolution: 3dppx),
+                 (max-width: calc(384px + 3em)) and (max-resolution: 3.5dppx),
+                 (max-width: calc(336px + 3em)) and (max-resolution: 4dppx)"
+          srcSet={medium}
+        />
+      )}
       {detail && retina && <source media={smallDetailMedia} srcSet={retina} />}
       {detail && large && <source media={compactDetailMedia} srcSet={large} />}
-      {phone && <source media={card ? '(max-resolution: 2dppx), (max-width: 560px) and (max-resolution: 3dppx)' : phonePrintMedia} srcSet={phone} />}
+      {phone && <source media={card ? '(max-resolution: 2dppx), (max-width: 560px) and (max-resolution: 3dppx), (max-width: calc(432px + 3em)) and (max-resolution: 4dppx)' : phonePrintMedia} srcSet={phone} />}
       <img {...props} src={full} />
     </picture>
   );
