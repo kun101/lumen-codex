@@ -56,7 +56,7 @@ function shopPreloads() {
     const thumbnail = manifest[key];
     const compact = manifest[key.replace('phone-thumbnails/', 'compact-thumbnails/')];
     const hint = (asset, media) => `</${asset.file}>; rel=preload; as=image; media="${media}"`;
-    const wider = compact ? `${phoneCardMedia} and (width > calc(368px + 3em))` : phoneCardMedia;
+    const wider = compact ? `${phoneCardMedia} and ((width > calc(368px + 3em)) or (resolution > 2dppx))` : phoneCardMedia;
     return [
       ...(compact ? [hint(compact, compactCardMedia)] : []),
       ...(thumbnail ? [hint(thumbnail, wider)] : []),
