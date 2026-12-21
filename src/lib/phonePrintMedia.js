@@ -9,4 +9,7 @@ export const compactDetailMedia = '(resolution > 2dppx) and (' +
 
 // Each card occupies half the viewport minus 1.5rem of gutters.
 export const compactCardMedia = '(max-width: calc(368px + 3em)) and (max-resolution: 2dppx)';
-export const phoneCardMedia = '(max-width: 440px) and (max-resolution: 2dppx)';
+// A 400px thumbnail also covers 177 CSS pixels at 2.25× or 160 at 2.5×.
+export const phoneCardMedia = '(((max-width: 440px) and (max-resolution: 2dppx)) or ' +
+  '((max-width: calc(354px + 3em)) and (max-resolution: 2.25dppx)) or ' +
+  '((max-width: calc(320px + 3em)) and (max-resolution: 2.5dppx)))';

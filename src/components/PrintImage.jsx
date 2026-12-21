@@ -27,6 +27,9 @@ export default function PrintImage({ image, card = false, detail = false, home =
       {small && (
         <source
           media="(max-width: 560px) and (max-resolution: 2dppx),
+                 (max-width: calc(454px + 3em)) and (max-resolution: 2.25dppx),
+                 (max-width: calc(408px + 3em)) and (max-resolution: 2.5dppx),
+                 (max-width: calc(390px + 3em)) and (max-resolution: 2.625dppx),
                  (max-width: 420px) and (max-resolution: 2.75dppx),
                  (max-width: 388px) and (max-resolution: 3dppx)"
           srcSet={small}
