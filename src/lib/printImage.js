@@ -1,15 +1,11 @@
-// Full-size derivatives made with ImageMagick convert -quality 96.
-// Keep the original URL for new prints until their WebP is available.
-const prints = import.meta.glob('../prints/*.webp', { eager: true, import: 'default' });
-
-export function printImage(url) {
-  const key = url.replace(/^\/images\/products\/(.+)\.png$/, '../prints/$1.webp');
-  return prints[key] ?? url;
-}
-
-const compactCards = import.meta.glob('../compact-thumbnails/*.webp', { eager: true, import: 'default' });
-const phoneThumbnails = import.meta.glob('../phone-thumbnails/*.webp', { eager: true, import: 'default' });
-const thumbnails = import.meta.glob('../thumbnails/*.webp', { eager: true, import: 'default' });
+// Base-relative keys let all sizes share the same filename.
+const prints = import.meta.glob('./*.webp', { base: '../prints', eager: true, import: 'default' });
+const covers = import.meta.glob('./*.webp', { base: '../home-prints', eager: true, import: 'default' });
+const details = import.meta.glob('./*.webp', { base: '../detail-prints', eager: true, import: 'default' });
+const phones = import.meta.glob('./*.webp', { base: '../phone-prints', eager: true, import: 'default' });
+const compactCards = import.meta.glob('./*.webp', { base: '../compact-thumbnails', eager: true, import: 'default' });
+const phoneThumbnails = import.meta.glob('./*.webp', { base: '../phone-thumbnails', eager: true, import: 'default' });
+const thumbnails = import.meta.glob('./*.webp', { base: '../thumbnails', eager: true, import: 'default' });
 
 const avatars = import.meta.glob('../avatars/*.webp', { eager: true, import: 'default' });
 
@@ -24,21 +20,27 @@ export function avatarSources(url) {
   return compact && full ? `${compact} 112w, ${full} 168w` : undefined;
 }
 
-export function compactThumbnail(url) {
-  return compactCards[url.replace(/^\/images\/products\/(.+)\.png$/, '../compact-thumbnails/$1.webp')];
+// Resolve a product URL once for every available image size.
+function printKey(url) {
+  return url.replace(/^\/images\/products\/(.+)\.png$/, './$1.webp');
 }
 
-export function thumbnail(url) {
-  const key = url.replace(/^\/images\/products\/(.+)\.png$/, '../thumbnails/$1.webp');
-  return thumbnails[key];
+export function printSources(url, card) {
+  const key = printKey(url);
+  return {
+    full: prints[key] ?? url,
+    cover: covers[key],
+    medium: details[key],
+    large: phones[key],
+    compact: card && compactCards[key],
+    narrow: card && phoneThumbnails[key],
+    small: card && thumbnails[key],
+  };
 }
 
 export function smallImage(url) {
   if (!url) return url;
+  const key = printKey(url);
   const avatarKey = url.replace(/^\/images\/avatars\/(.+)\.png$/, '../avatars/$1.webp');
-  return compactThumbnail(url) ?? thumbnail(url) ?? avatars[avatarKey] ?? url;
-}
-
-export function phoneThumbnail(url) {
-  return phoneThumbnails[url.replace(/^\/images\/products\/(.+)\.png$/, '../phone-thumbnails/$1.webp')];
+  return compactCards[key] ?? thumbnails[key] ?? avatars[avatarKey] ?? url;
 }
