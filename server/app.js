@@ -6,7 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { sortProducts } from '../src/lib/search.js';
 import api from './api.js';
-import { compactCardMedia, phoneCardMedia, compactDetailMedia, phonePrintMedia } from '../src/lib/phonePrintMedia.js';
+import { smallDetailMedia, compactCardMedia, phoneCardMedia, compactDetailMedia, phonePrintMedia } from '../src/lib/phonePrintMedia.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DIST = path.join(__dirname, '..', 'dist');
@@ -29,10 +29,13 @@ function productPreloads(pathname) {
   if (!print) return null;
   const large = manifest[`src/phone-prints/${product[1]}.webp`];
   const phone = manifest[`src/detail-prints/${product[1]}.webp`] ?? large;
+  const small = manifest[`src/retina-thumbnails/${product[1]}.webp`];
+  const mediumMedia = small ? `${phonePrintMedia} and (width > calc(288px + 6.5em))` : phonePrintMedia;
   const reducedMedia = large ? `((${phonePrintMedia}) or (${compactDetailMedia}))` : phonePrintMedia;
   const full = `</${print.file}>; rel=preload; as=image`;
   const artwork = phone ? [
-    `</${phone.file}>; rel=preload; as=image; media="${phonePrintMedia}"`,
+    ...(small ? [`</${small.file}>; rel=preload; as=image; media="${smallDetailMedia}"`] : []),
+    `</${phone.file}>; rel=preload; as=image; media="${mediumMedia}"`,
     ...(large ? [`</${large.file}>; rel=preload; as=image; media="${compactDetailMedia}"`] : []),
     `${full}; media="not all and ${reducedMedia}"`,
   ] : [full];

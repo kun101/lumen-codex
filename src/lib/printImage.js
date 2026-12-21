@@ -5,6 +5,7 @@ const details = import.meta.glob('./*.webp', { base: '../detail-prints', eager: 
 const phones = import.meta.glob('./*.webp', { base: '../phone-prints', eager: true, import: 'default' });
 const compactCards = import.meta.glob('./*.webp', { base: '../compact-thumbnails', eager: true, import: 'default' });
 const phoneThumbnails = import.meta.glob('./*.webp', { base: '../phone-thumbnails', eager: true, import: 'default' });
+const retinaCards = import.meta.glob('./*.webp', { base: '../retina-thumbnails', eager: true, import: 'default' });
 const thumbnails = import.meta.glob('./*.webp', { base: '../thumbnails', eager: true, import: 'default' });
 
 const avatars = import.meta.glob('../avatars/*.webp', { eager: true, import: 'default' });
@@ -34,6 +35,7 @@ export function printSources(url, card) {
     large: phones[key],
     compact: card && compactCards[key],
     narrow: card && phoneThumbnails[key],
+    retina: retinaCards[key],
     small: card && thumbnails[key],
   };
 }

@@ -1,10 +1,10 @@
 import React from 'react';
 import { printSources } from '../lib/printImage.js';
-import { compactCardMedia, phoneCardMedia, compactDetailMedia, phonePrintMedia } from '../lib/phonePrintMedia.js';
+import { smallDetailMedia, compactCardMedia, phoneCardMedia, compactDetailMedia, phonePrintMedia } from '../lib/phonePrintMedia.js';
 
 // Keep the full-size source for larger displays and prints without a derivative.
 export default function PrintImage({ image, card = false, detail = false, home = false, ...props }) {
-  const { full, cover, medium, large, compact, narrow, small } = printSources(image, card);
+  const { full, cover, medium, large, compact, narrow, small, retina } = printSources(image, card);
   const phone = (detail && medium) || large;
   return (
     <picture>
@@ -35,8 +35,11 @@ export default function PrintImage({ image, card = false, detail = false, home =
           srcSet={small}
         />
       )}
+      {/* A 192px card needs 576 pixels on a 3× phone. */}
+      {card && retina && <source media="(max-width: calc(384px + 3em)) and (max-resolution: 3dppx)" srcSet={retina} />}
       {/* At 480px, the two-column grid needs 216 × 3 = 648px per print. */}
       {card && medium && <source media="(max-width: 480px) and (max-resolution: 3dppx)" srcSet={medium} />}
+      {detail && retina && <source media={smallDetailMedia} srcSet={retina} />}
       {detail && large && <source media={compactDetailMedia} srcSet={large} />}
       {phone && <source media={card ? '(max-resolution: 2dppx), (max-width: 560px) and (max-resolution: 3dppx)' : phonePrintMedia} srcSet={phone} />}
       <img {...props} src={full} />
